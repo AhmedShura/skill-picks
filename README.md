@@ -20,11 +20,12 @@ specs/
 
 Defines how the software is built:
 
-- Languages, frameworks, and libraries
-- Architecture and implementation patterns
-- Runtime, infrastructure, and deployment choices
-- Validation, authentication, and testing tools
-- Technical constraints and prohibited technologies
+- Technology stack
+- System architecture and dependency boundaries
+- Shared engineering rules and prohibited patterns
+- Testing requirements and acceptance checks
+- Deployment and operational choices
+- Unresolved technical decisions
 
 Read it before choosing an implementation approach or adding a dependency.
 
