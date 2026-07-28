@@ -1,79 +1,117 @@
-# Engineering
+# Engineering Spec
 
-This file defines the technologies, architecture, technical constraints, implementation rules, testing requirements, and deployment approach for the project. It prevents contributors and AI agents from inventing technical decisions.
+This file defines how the application is built and operated, including its technologies, architecture, dependency boundaries, implementation constraints, testing requirements, deployment approach, and unresolved technical decisions. It is the source of truth for technical choices.
+
+<!-- Keep the sections that apply to the project and delete unused optional entries. -->
 
 ## Technology Stack
 
-> Organize the selected technologies under the applicable standard sections below. Omit sections that do not apply to the project, or add new sections for meaningful technology boundaries that these standard sections do not represent.
+<!--
+Copy this subsection for every meaningful technical boundary.
+Common boundaries: Web Frontend, Mobile App, Backend API, Worker,
+CLI, Shared Core, Infrastructure, Data Pipeline, or Browser Extension.
+-->
 
-> For each applicable section, record its purpose, technologies, interfaces, and constraints. Add another section only when the project has a meaningful technology boundary that these standard sections do not represent. Replace the following example with the sections and decisions for the project:
+### [System or Component Name]
 
-### Frontend
+<!-- State the single responsibility this boundary owns. -->
+- Purpose: [responsibility]
 
-- Purpose: Provides the browser interface and client-side interactions.
-- Technologies: TypeScript, React, and Vite.
-- Interfaces: Calls the backend JSON API over HTTPS.
-- Constraints: Must not access databases, external-provider credentials, or other server-side secrets.
+<!-- Include languages, runtimes, frameworks, libraries, package managers, and meaningful versions. -->
+- Technologies: [languages, frameworks, libraries, and versions]
 
-### Backend
+<!-- Examples: HTTP API, events, messages, package exports, command line, files, or provider SDK. -->
+- Interfaces: [APIs, protocols, packages, or other boundaries]
 
-- Purpose: Enforces business behavior and provides authenticated access to application data.
-- Technologies: TypeScript, Node.js, and Fastify.
-- Interfaces: Exposes a JSON API to the frontend and accesses storage through repositories.
-- Constraints: All authorization and access to secrets occur on the server.
-
-### Shared Core
-
-- Purpose: Shares stable request types and validation schemas between the frontend and backend.
-- Technologies: A framework-independent TypeScript workspace package using Zod.
-- Interfaces: Imported by both applications through its public package exports.
-- Constraints: Must not depend on browser, server, database, or UI framework code.
+<!-- Examples: browser-only, server-only, offline-capable, no secrets, or no framework dependency. -->
+- Constraints: [component-specific restrictions]
 
 ## Architecture
 
-> Describe the system's overall structure and the rules connecting its major parts. Focus on responsibilities and relationships. Do not repeat technology choices from Technology Stack or data structures from `data-model.md`.
+<!-- Common styles: modular monolith, client-server, layered application, hexagonal, event-driven, services, or serverless. -->
+- Architectural style: [style]
 
-- Architectural style: `[modular monolith, client-server, services, layered application, or other]`
-- Components and responsibilities: `[major parts and what each one owns]`
-- Dependency rules: `[which parts may depend on or import which other parts]`
-- Communication: `[how parts interact through calls, APIs, events, or messages]`
-- Data access: `[which parts may access storage and how access is isolated]`
+<!-- Copy the nested item for every major component, module, service, application, or worker. -->
+- Components and responsibilities:
+  - [component]: [responsibility]
+
+<!-- State allowed directions and prohibited dependencies. Copy the nested item as needed. -->
+- Dependency rules:
+  - [component] may depend on [component or abstraction]
+  - [component] must not depend on [component or technology]
+
+<!-- Examples: in-process calls, HTTP, GraphQL, gRPC, WebSocket, events, queues, shared files, or scheduled jobs. -->
+- Communication: [how components interact]
+
+<!-- Identify direct access, repository boundaries, ORM or query layers, and components prohibited from accessing storage. -->
+- Data access: [which components access storage and through which boundary]
 
 ## Engineering Rules
 
-Define implementation rules that apply across the project. Include code organization, validation, error handling, configuration, security, dependency usage, and prohibited patterns. Business permissions and outcomes belong in `behavior.md`.
+<!-- Examples: feature modules, packages, layers, naming, public APIs, generated code, or ownership boundaries. -->
+- Code organization: [rule]
 
-- Code organization: `[module, directory, or ownership rules]`
-- Validation: `[tool, authoritative schemas, and required boundaries]`
-- Error handling: `[error representation, propagation, and boundary translation]`
-- Authentication and authorization mechanisms: `[technical enforcement approach]`
-- Configuration and security: `[configuration access and sensitive-data rules]`
-- Dependency rules: `[when dependencies may be added or updated]`
-- Prohibited patterns: `Do not use [technology or pattern]; use [approved alternative] because [reason].`
+<!-- Name authoritative schemas and required boundaries: UI, API, message, environment, database, or external integration. -->
+- Validation: [rule]
+
+<!-- Examples: typed results, exceptions, error codes, retries, boundary translation, and safe caller-facing messages. -->
+- Error handling: [rule]
+
+<!-- Name mechanisms such as sessions, tokens, middleware, policy checks, role checks, ownership checks, or service identity. -->
+- Authentication and authorization mechanisms: [rule]
+
+<!-- Cover environment configuration, secret storage, encryption, logging redaction, and least-privilege access. -->
+- Configuration and security: [rule]
+
+<!-- State when dependencies may be added or upgraded and any approval, license, size, or maintenance constraints. -->
+- Dependencies: [rule]
+
+<!-- Name disallowed technologies or patterns, the approved alternative, and the reason. Copy as needed. -->
+- Prohibited patterns: Do not use [technology or pattern]; use [approved alternative] because [reason].
 
 ## Testing
 
-Define the testing tools, required test types, test locations, and checks that must pass before a change is accepted.
+<!-- For every applicable test type, name its tool, location, scope, and expectations. Delete unused optional entries. -->
 
-- Unit tests: `[tool, location, and expectations]`
-- Integration tests: `[tool, location, and expectations]`
-- End-to-end tests: `[tool, location, and expectations, or none]`
-- Test environment: `[fixtures, databases, external services, and isolation rules]`
-- Required checks: `[commands or CI jobs]`
+- Unit tests: [tool, location, and expectations]
+- Integration tests: [tool, location, dependencies, and expectations]
+- End-to-end tests: [tool, location, covered journeys, and expectations, or none]
+- Contract tests: [tool, producer and consumer scope, and expectations, or none]
+- Accessibility tests: [automated and manual tools, scope, and standard, or none]
+- Performance tests: [tool, scenario, workload, and threshold, or none]
+- Security tests: [static analysis, dependency scanning, dynamic checks, or none]
+
+<!-- Describe fixtures, clocks, databases, external services, test doubles, cleanup, and parallel isolation. -->
+- Test environment: [fixtures, services, and isolation rules]
+
+<!-- Use exact local commands or CI job names. -->
+- Required checks: [commands or CI jobs]
 
 ## Deployment
 
-Define environments, build and release processes, configuration and secrets management, hosting, migrations, and essential observability.
+<!-- Examples: local, test, preview, development, staging, production, region-specific, or tenant-specific. -->
+- Environments: [environments]
 
-- Environments: `[local, test, staging, production, and others]`
-- Build and release: `[artifact and deployment workflow]`
-- Hosting: `[provider or platform]`
-- Configuration and secrets: `[management approach]`
-- Migrations: `[deployment ordering and compatibility rules]`
-- Observability: `[logging, metrics, tracing, error reporting, and sensitive-data rules]`
+<!-- Describe build artifacts, versioning, CI/CD, approvals, rollout, rollback, and release ownership. -->
+- Build and release: [workflow]
+
+<!-- Examples: cloud provider, container platform, serverless platform, app store, on-premises, or static hosting. -->
+- Hosting: [provider or platform]
+
+<!-- Describe environment variables, secret manager, rotation, access, and environment-specific overrides. -->
+- Configuration and secrets: [management approach]
+
+<!-- State ordering, backward compatibility, rollback, data backfill, and zero-downtime requirements. -->
+- Migrations: [ordering and compatibility rules]
+
+<!-- Cover structured logs, metrics, traces, audit logs, dashboards, alerts, error reporting, and sensitive-data rules. -->
+- Observability: [required signals and tools]
 
 ## Decision Gaps
 
-Record unresolved technical questions that block implementation. Contributors and AI agents must not silently decide anything listed here.
+<!--
+Record questions that block or materially change implementation.
+Include an owner and target date when known. Write "None" when there are no gaps.
+-->
 
-- `[question that needs a decision, owner, and target date if known]`
+- [unresolved technical question, owner, and target date]

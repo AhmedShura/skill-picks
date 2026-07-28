@@ -1,24 +1,14 @@
-# Data Model
+# Data Model Spec
 
 This file defines the data the application owns, where it is stored, how entities relate, and which data-level rules must always hold. It is the source of truth for storage, fields, relationships, ownership, and invariants.
 
-## Contents
-
-- [1. Global Data Rules](#1-global-data-rules) — logical rules that apply across every storage technology
-- [2. Storage](#2-storage) — each storage system's role, representation, rules, and physical schema
-  - **Role** — why the storage exists, what it holds, whether it is authoritative, who owns it, and how long its data is retained
-  - **Data Representation** — storage-specific types, encodings, serialization, precision, and naming conventions
-  - **Rules** — declarative constraints that apply to the storage system as a whole
-  - **Schema** — the physical structures, relationships, value shapes, constraints, access paths, and lifecycle definitions
-    - **Structures** — independently addressed stored units such as tables, keys, documents, objects, indexes, or files
-    - **Value Schemas** — optional shared type or value definitions referenced by physical structures when their format is defined separately
-- [3. Cross-Structure Invariants](#3-cross-structure-invariants) — rules spanning multiple records, entities, physical structures, or storage systems
-
 ## 1. Global Data Rules
 
-- All timestamps represent UTC.
-- IDs are serialized as decimal strings in JSON so large MySQL IDs are not rounded by clients.
-- Non-authoritative or derived data must never override data from its authoritative source.
+- Time semantics: All timestamps represent UTC.
+- Identifier representation at system boundaries: IDs are serialized as positive decimal strings in HTML, JSON, and cursors so large MySQL IDs are not rounded by clients.
+- Authority policy: MySQL is authoritative for users, posts, and comments; non-authoritative or derived data must never override its authoritative source.
+- Tenant or ownership scoping: The application is not multi-tenant. Users own their profiles and authored content as defined by each MySQL table, while all visitors share the public feed and post views.
+- Sensitive-data handling: This example stores only public profile and authored-content fields. Credentials, sessions, email addresses, and other private account data are outside its scope and must not be added to cached views.
 
 ## 2. Storage
 
@@ -34,10 +24,10 @@ This file defines the data the application owns, where it is stored, how entitie
 
 #### Data Representation
 
-- Primary IDs use `BIGINT UNSIGNED AUTO_INCREMENT`.
-- Timestamps use `DATETIME(3)` and contain UTC values.
-- Text uses the `utf8mb4` character set.
-- Table and column names use `snake_case`.
+- Identifiers: Primary IDs use `BIGINT UNSIGNED AUTO_INCREMENT`; foreign keys use the same unsigned `BIGINT` representation.
+- Timestamps: Timestamps use `DATETIME(3)`, contain UTC values, and are supplied by the application clock.
+- Encoding or serialization: Text uses the `utf8mb4` character set and `utf8mb4_0900_ai_ci` collation.
+- Naming: Table, column, index, and foreign-key names use `snake_case`.
 
 #### Rules
 
@@ -174,10 +164,10 @@ Ref: comments.author_id > users.id [delete: restrict]
 
 #### Data Representation
 
-- Keys are UTF-8 strings with colon-separated segments.
-- Cached values are JSON encoded.
-- IDs inside cached JSON are decimal strings.
-- Expiration is expressed in seconds.
+- Identifiers: MySQL IDs embedded in keys and JSON values use positive decimal strings; cache-generation identifiers use opaque random tokens with at least 128 bits of entropy.
+- Timestamps: Cached timestamps use RFC 3339 UTC strings with millisecond precision and are derived from MySQL `DATETIME(3)` values.
+- Encoding or serialization: Keys are UTF-8 strings, values are JSON encoded, and expiration is expressed in seconds.
+- Naming: Keys use colon-separated, lowercase segments beginning with the stable structure version.
 
 #### Rules
 

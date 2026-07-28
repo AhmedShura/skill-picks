@@ -1,106 +1,58 @@
-# Behavior Specification
+# Behavior Spec
 
-This file defines what the system can do and the rules governing each capability. A capability is an outcome the system produces, regardless of whether it is triggered by a user, API, schedule, webhook, message, internal event, migration, or operator.
+This file defines what the application can do, every source that can initiate each capability, the requirements for success, and the externally observable effects. It is the source of truth for business capabilities and rules.
 
-Copy the capability section below once for every distinct behavior. Use stable capability names so `interface.md`, tests, logs, and implementation can reference them.
+```yaml
+# Copy this list item for each capability.
+- capability: Capability Name # Use a stable verb-object name, such as Publish Flow.
 
-# Capability: [Capability Name]
+  sources:
+    # This template shows every supported source shape.
+    # Keep only the sources that can actually initiate this capability.
 
-## Purpose
+    - type: user_action
+      # Any project-defined human role, such as Visitor, User, Admin, or Owner.
+      actor: Actor Role
 
-Explain the outcome in plain language and why it exists. Describe one capability, not an entire feature area.
+    - type: api_request
+      # Optional. Use a project-defined human or system role when caller identity matters.
+      # Examples: User, Admin, Partner Service, or Internal Service.
+      actor: Actor or Caller Role
 
-## Sources
+    - type: schedule
+      # A stable business name, such as Nightly Cleanup or Trial Expiration.
+      schedule: Schedule Name
 
-List every cause that can start this capability. Give each source a type and the details needed to identify it.
+    - type: webhook
+      # The external sender, such as Stripe, GitHub, or another provider name.
+      provider: Provider Name
+      # The provider's exact event name, such as payment_intent.succeeded.
+      event: Provider Event Name
 
-- Type: `[user_action | api_request | schedule | webhook | message | internal_event | manual | system_startup | migration]`
-  - Actor or caller: `[who or what initiates it]`
-  - Trigger: `[button, endpoint, cron, event name, command, or other cause]`
+    - type: message
+      # A stable command or message name, such as GenerateInvoice.
+      message: Message Name
 
-## Input
+    - type: internal_event
+      # A stable event produced inside the system, such as AccountCreated.
+      event: Internal Event Name
 
-Define all caller-supplied values. For each value, state whether it is required, its meaning, and its validation constraints. Do not repeat stored-field definitions from `data-model.md`.
+    - type: manual
+      # Any project-defined operator role, such as Support Agent or Administrator.
+      actor: Operator Role
 
-- `[inputName]`
-  - Required: `[Yes or No]`
-  - Meaning: `[definition]`
-  - Validation: `[format, range, allowed values, or reference]`
+    - type: system_startup
+      # system_startup has no additional fields.
 
-## Context
+    - type: migration
+      # A stable migration name, such as BackfillAccountSlugs.
+      migration: Migration Name
 
-Define trusted runtime information that is not supplied as ordinary input, such as the current actor, tenant, time, locale, request ID, or loaded records.
+  requires:
+    # Add authentication, authorization, input, and state requirements.
+    - A fact that must be true
 
-- `[required context and how it is resolved]`
-
-## Authorization
-
-Define which actors or systems may run the capability and how permission is evaluated.
-
-- `[role, permission, ownership, or trusted-system rule]`
-
-## Preconditions
-
-List facts that must be true before processing begins. Each precondition should be testable and should map to a defined error when false.
-
-- `[required existing state or condition]`
-
-## Process
-
-Describe the ordered business steps. Focus on decisions and state transitions, not controller, class, or framework internals.
-
-1. `[first business step]`
-2. `[decision or validation]`
-3. `[state change or external interaction]`
-
-## Effects
-
-Define every externally observable result after success: created or changed records, deleted data, sent messages, external calls, or returned values.
-
-- `[durable state change or observable result]`
-
-## Emitted Events
-
-List domain or integration events emitted after success. Define when each event is emitted and its payload. Write `None` if the capability emits no events.
-
-- `[EventName]`
-  - Type: `[domain_event or integration_event]`
-  - When: `[emission point]`
-  - Payload:
-    - `[fieldName]`: `[meaning]`
-
-## Errors
-
-Define stable failure names, the condition for each failure, and any safe caller-facing information. Avoid vague errors such as “Something went wrong.”
-
-- `[ErrorName]`
-  - When: `[condition]`
-  - Result: `[status, retry guidance, or caller-visible behavior]`
-
-## Idempotency
-
-Define what happens when the same request, message, webhook, or command is processed more than once. State the idempotency key and retention period when applicable.
-
-- `[duplicate and retry rule]`
-
-## Concurrency
-
-Define what must happen when competing operations run at the same time. Include conflict detection, locking, ordering, or last-write rules when relevant.
-
-- `[race condition and required outcome]`
-
-## Observability
-
-Define the logs, metrics, traces, and audit records needed to operate and investigate the capability. State which identifiers must be included and which sensitive values must be excluded.
-
-- Logs: `[events and fields]`
-- Metrics: `[counts, timings, or gauges]`
-- Audit: `[actor, action, target, and result]`
-
-## Test Scenarios
-
-List the important examples from which tests should be derived. Cover success, authorization, each precondition and error, retries, and meaningful concurrency cases.
-
-- `[successful scenario and expected effects]`
-- `[failure scenario and expected error]`
-- `[duplicate or concurrent scenario and expected outcome]`
+  effects:
+    # Add every externally observable result of a successful capability.
+    - An externally observable outcome
+```
