@@ -1,0 +1,44 @@
+Project social_example {
+  database_type: 'MySQL'
+}
+
+Table users {
+  id bigint [pk, increment, note: 'Unsigned user ID.']
+  username varchar(50) [not null, note: 'Unique lowercase public username.']
+  display_name varchar(100) [not null, note: 'Trimmed name shown in the interface.']
+  created_at datetime(3) [not null, note: 'UTC creation time.']
+
+  indexes {
+    username [unique, name: 'users_username_unique']
+  }
+}
+
+Table posts {
+  id bigint [pk, increment, note: 'Unsigned post ID.']
+  author_id bigint [not null, note: 'Unsigned ID of the user who wrote the post.']
+  body varchar(500) [not null, note: 'Trimmed post text.']
+  created_at datetime(3) [not null, note: 'UTC creation time.']
+  updated_at datetime(3) [not null, note: 'UTC time of the latest update.']
+
+  indexes {
+    author_id [name: 'posts_author_id_index']
+    (created_at, id) [name: 'posts_feed_index']
+  }
+}
+
+Table comments {
+  id bigint [pk, increment, note: 'Unsigned comment ID.']
+  post_id bigint [not null, note: 'Unsigned ID of the parent post.']
+  author_id bigint [not null, note: 'Unsigned ID of the user who wrote the comment.']
+  body varchar(300) [not null, note: 'Trimmed comment text.']
+  created_at datetime(3) [not null, note: 'UTC creation time.']
+
+  indexes {
+    (post_id, created_at, id) [name: 'comments_post_index']
+    author_id [name: 'comments_author_id_index']
+  }
+}
+
+Ref: posts.author_id > users.id [delete: restrict]
+Ref: comments.post_id > posts.id [delete: cascade]
+Ref: comments.author_id > users.id [delete: restrict]

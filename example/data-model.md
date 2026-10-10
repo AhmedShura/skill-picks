@@ -2,7 +2,7 @@
 
 This file defines the data the application owns, where it is stored, how entities relate, and which data-level rules must always hold. It is the source of truth for storage, fields, relationships, ownership, and invariants.
 
-## 1. Global Data Rules
+# Global Data Rules
 
 - Time semantics: All timestamps represent UTC.
 - Identifier representation at system boundaries: IDs are serialized as positive decimal strings in HTML, JSON, and cursors so large MySQL IDs are not rounded by clients.
@@ -10,11 +10,11 @@ This file defines the data the application owns, where it is stored, how entitie
 - Tenant or ownership scoping: The application is not multi-tenant. Users own their profiles and authored content as defined by each MySQL table, while all visitors share the public feed and post views.
 - Sensitive-data handling: This example stores only public profile and authored-content fields. Credentials, sessions, email addresses, and other private account data are outside its scope and must not be added to cached views.
 
-## 2. Storage
+# Storage
 
-### MySQL
+## MySQL
 
-#### Role
+### Role
 
 - Technology: MySQL 8
 - Data stored: Users, posts, and comments
@@ -22,139 +22,69 @@ This file defines the data the application owns, where it is stored, how entitie
 - Ownership: Application
 - Retention: Defined by each entity's lifecycle
 
-#### Data Representation
+### Data Representation
 
 - Identifiers: Primary IDs use `BIGINT UNSIGNED AUTO_INCREMENT`; foreign keys use the same unsigned `BIGINT` representation.
 - Timestamps: Timestamps use `DATETIME(3)`, contain UTC values, and are supplied by the application clock.
 - Encoding or serialization: Text uses the `utf8mb4` character set and `utf8mb4_0900_ai_ci` collation.
 - Naming: Table, column, index, and foreign-key names use `snake_case`.
 
-#### Rules
+### Rules
 
 - A successful write is not reported until MySQL commits it.
 - Foreign keys enforce relationships between records.
 - MySQL runs in strict SQL mode so values that exceed column limits are rejected rather than truncated.
 
-#### Schema
+### Schema
 
-- Format: DBML
+- Format: DBML in [`schemas/application.dbml`](./schemas/application.dbml) describing the MySQL schema
 - Version: `1`
 - Structures: `users`, `posts`, and `comments` tables and their indexes and references
 
-##### Structures
+#### Structures
 
-```dbml
-Project social_example {
-  database_type: 'MySQL'
+The table, column, index, and relationship definitions are maintained in [`schemas/application.dbml`](./schemas/application.dbml). The structure notes below define the additional purpose, ownership, lifecycle, rules, and enforcement semantics that are not represented by DBML alone.
 
-  Note: '''
-  MySQL is the source of truth for users, posts, and comments.
-  IDs are unsigned auto-incrementing BIGINT values.
-  DATETIME(3) values contain UTC timestamps.
-  '''
-}
+##### `users`
 
-Table users {
-  id bigint [pk, increment, note: 'Unsigned user ID.']
-  username varchar(50) [not null, note: 'Unique lowercase public username. Contains 3 to 50 lowercase letters, numbers, or underscores.']
-  display_name varchar(100) [not null, note: 'Trimmed name shown in the interface. Contains 1 to 100 characters.']
-  created_at datetime(3) [not null, note: 'UTC creation time.']
-
-  indexes {
-    username [unique, name: 'users_username_unique']
-  }
-
-  Note: '''
-  Purpose:
-  Represents a person who can publish posts and comments.
-
-  Ownership:
-  The user owns their profile identity and authored content.
-
-  Lifecycle:
-  User deletion is outside this example's scope.
-
-  Enforcement:
+- Purpose: Represents a person who can publish posts and comments.
+- Ownership: The user owns their profile identity and authored content.
+- Constraints and enforcement:
   - MySQL enforces the primary key, required fields, username uniqueness, and maximum column lengths.
-  - The application boundary enforces the lowercase username format, trims display_name, enforces minimum character lengths, and supplies the UTC creation timestamp.
-  '''
-}
+  - The application boundary enforces the lowercase username format, trims `display_name`, enforces minimum character lengths, and supplies the UTC creation timestamp.
+- Access paths: Primary-key lookup and unique lookup by `username`.
+- Lifecycle: User deletion is outside this example's scope.
 
-Table posts {
-  id bigint [pk, increment, note: 'Unsigned post ID.']
-  author_id bigint [not null, note: 'Unsigned ID of the user who wrote the post.']
-  body varchar(500) [not null, note: 'Trimmed post text.']
-  created_at datetime(3) [not null, note: 'UTC creation time.']
-  updated_at datetime(3) [not null, note: 'UTC time of the latest update.']
+##### `posts`
 
-  indexes {
-    author_id [name: 'posts_author_id_index']
-    (created_at, id) [name: 'posts_feed_index']
-  }
-
-  Note: '''
-  Purpose:
-  Represents content published by one user.
-
-  Ownership:
-  The author owns the post.
-
-  Lifecycle:
-  Posts are hard-deleted. Deleting a post also hard-deletes its comments.
-
-  Rules:
+- Purpose: Represents content published by one user.
+- Ownership: The author owns the post.
+- Constraints and enforcement:
   - A post belongs to exactly one author.
-  - body is trimmed and contains 1 to 500 characters.
-  - updated_at equals created_at when the post is first created.
-
-  Enforcement:
+  - `body` is trimmed and contains 1 to 500 characters.
+  - `updated_at` equals `created_at` when the post is first created.
   - MySQL enforces the primary key, required fields, author foreign key, and maximum body length.
-  - The application boundary trims body, enforces its minimum character length, supplies UTC timestamps, and sets updated_at equal to created_at on creation.
-  '''
-}
+  - The application boundary trims `body`, enforces its minimum character length, supplies UTC timestamps, and sets `updated_at` equal to `created_at` on creation.
+- Access paths: Primary-key lookup, lookup by `author_id`, and feed ordering by `created_at` then `id`.
+- Lifecycle: Posts are hard-deleted. Deleting a post also hard-deletes its comments.
 
-Table comments {
-  id bigint [pk, increment, note: 'Unsigned comment ID.']
-  post_id bigint [not null, note: 'Unsigned ID of the parent post.']
-  author_id bigint [not null, note: 'Unsigned ID of the user who wrote the comment.']
-  body varchar(300) [not null, note: 'Trimmed comment text.']
-  created_at datetime(3) [not null, note: 'UTC creation time.']
+##### `comments`
 
-  indexes {
-    (post_id, created_at, id) [name: 'comments_post_index']
-    author_id [name: 'comments_author_id_index']
-  }
-
-  Note: '''
-  Purpose:
-  Represents a response written by one user on one post.
-
-  Ownership:
-  The author owns the comment; its lifecycle is also governed by its parent post.
-
-  Lifecycle:
-  Direct comment deletion is outside this example's scope. Deleting the parent post hard-deletes the comment.
-
-  Rules:
+- Purpose: Represents a response written by one user on one post.
+- Ownership: The author owns the comment; its lifecycle is also governed by its parent post.
+- Constraints and enforcement:
   - A comment belongs to exactly one post and one author.
-  - body is trimmed and contains 1 to 300 characters.
-  - Comments are read oldest first, ordered by created_at and then id.
-
-  Enforcement:
+  - `body` is trimmed and contains 1 to 300 characters.
+  - Comments are read oldest first, ordered by `created_at` and then `id`.
   - MySQL enforces the primary key, required fields, post and author foreign keys, cascade behavior, and maximum body length.
-  - The application boundary trims body, enforces its minimum character length, and supplies the UTC creation timestamp.
-  - Repository queries enforce the required created_at, id read ordering.
-  '''
-}
+  - The application boundary trims `body`, enforces its minimum character length, and supplies the UTC creation timestamp.
+  - Repository queries enforce the required `created_at`, `id` read ordering.
+- Access paths: Primary-key lookup, lookup by `author_id`, and ordered lookup by `post_id`, `created_at`, and `id`.
+- Lifecycle: Direct comment deletion is outside this example's scope. Deleting the parent post hard-deletes the comment.
 
-Ref: posts.author_id > users.id [delete: restrict]
-Ref: comments.post_id > posts.id [delete: cascade]
-Ref: comments.author_id > users.id [delete: restrict]
-```
+## Redis
 
-### Redis
-
-#### Role
+### Role
 
 - Technology: Redis 7
 - Data stored: Cached feed pages and individual post views
@@ -162,28 +92,28 @@ Ref: comments.author_id > users.id [delete: restrict]
 - Ownership: Application
 - Retention: Every cached value has a time to live
 
-#### Data Representation
+### Data Representation
 
 - Identifiers: MySQL IDs embedded in keys and JSON values use positive decimal strings; cache-generation identifiers use opaque random tokens with at least 128 bits of entropy.
 - Timestamps: Cached timestamps use RFC 3339 UTC strings with millisecond precision and are derived from MySQL `DATETIME(3)` values.
 - Encoding or serialization: Keys are UTF-8 strings, values are JSON encoded, and expiration is expressed in seconds.
 - Naming: Keys use colon-separated, lowercase segments beginning with the stable structure version.
 
-#### Rules
+### Rules
 
 - Every cached value must be reproducible from MySQL.
 - Redis data is disposable and must never be required to restore or interpret authoritative MySQL records.
 - Staleness is bounded by each entry type's time to live.
 
-#### Schema
+### Schema
 
 - Format: Structured Markdown keyspace definitions with JSON Schema 2020-12 values
 - Version: `1`
 - Structures: Feed generation key, feed page entry, post generation key, and post view entry
 
-##### Structures
+#### Structures
 
-###### Feed Generation Key
+##### Feed Generation Key
 
 - Name: Feed generation key
 - Purpose: Identify the current namespace for feed page entries.
@@ -195,7 +125,7 @@ Ref: comments.author_id > users.id [delete: restrict]
 - Access paths: Exact-key lookup
 - Lifecycle: Expires after 2 minutes and leaves no permanent data.
 
-###### Feed Page Entry
+##### Feed Page Entry
 
 - Name: Feed page entry
 - Purpose: Cache one page of recent posts for an exact pagination request.
@@ -211,7 +141,7 @@ Ref: comments.author_id > users.id [delete: restrict]
 - Access paths: Exact-key lookup using the current generation token, requested limit, and cursor
 - Lifecycle: Expires after 60 seconds; entries not addressed by the current generation token expire normally.
 
-###### Post Generation Key
+##### Post Generation Key
 
 - Name: Post generation key
 - Purpose: Identify the current namespace for one post's view entries.
@@ -225,7 +155,7 @@ Ref: comments.author_id > users.id [delete: restrict]
 - Access paths: Exact-key lookup using the post ID
 - Lifecycle: Expires after 10 minutes and leaves no permanent data after its related post is deleted.
 
-###### Post View Entry
+##### Post View Entry
 
 - Name: Post view entry
 - Purpose: Cache one post together with its author and ordered comments.
@@ -243,7 +173,7 @@ Ref: comments.author_id > users.id [delete: restrict]
 - Access paths: Exact-key lookup using the post ID and current generation token
 - Lifecycle: Expires after 5 minutes; entries not addressed by the current generation token expire normally.
 
-##### Value Schemas
+#### Value Schemas
 
 ```json
 {
@@ -345,7 +275,7 @@ Ref: comments.author_id > users.id [delete: restrict]
 }
 ```
 
-## 3. Cross-Structure Invariants
+# Cross-Structure Invariants
 
 - MySQL is authoritative for users, posts, and comments; Redis contains only derived data.
 - Every Redis value must be reproducible entirely from committed MySQL data.
