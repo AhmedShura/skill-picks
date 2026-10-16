@@ -31,6 +31,8 @@ class BundleTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
+        for name in bundles.RESOURCE_FILES:
+            shutil.copy2(ROOT / name, self.root / name)
         for name in bundles.RESOURCES:
             shutil.copytree(ROOT / name, self.root / name)
         for name in bundles.SKILLS:
@@ -44,6 +46,32 @@ class BundleTests(unittest.TestCase):
     def test_all_shipped_skills_are_registered(self):
         shipped = {path.parent.name for path in (ROOT / 'skills').glob('*/SKILL.md')}
         self.assertEqual(set(bundles.SKILLS), shipped)
+
+    def test_missing_and_changed_licenses_are_detected_and_repaired(self):
+        bundles.bundle(self.root)
+        missing = self.root / 'skills' / bundles.SKILLS[0] / 'LICENSE'
+        changed = self.root / 'skills' / bundles.SKILLS[1] / 'LICENSE'
+        missing.unlink()
+        changed.write_text('Outdated license.\n')
+        differences = bundles.bundle(self.root, check=True)
+        self.assertIn(str(missing.relative_to(self.root)), differences)
+        self.assertIn(str(changed.relative_to(self.root)), differences)
+        self.assertFalse(missing.exists())
+        self.assertEqual(changed.read_text(), 'Outdated license.\n')
+        bundles.bundle(self.root)
+        for name in bundles.SKILLS:
+            self.assertEqual((self.root / 'skills' / name / 'LICENSE').read_bytes(),
+                             (self.root / 'LICENSE').read_bytes())
+        self.assertEqual(bundles.bundle(self.root, check=True), [])
+
+    def test_license_symlink_is_rejected_before_writing(self):
+        target = self.root / 'skills' / bundles.SKILLS[-1] / 'LICENSE'
+        target.symlink_to(self.root / 'LICENSE')
+        original = (self.root / 'LICENSE').read_bytes()
+        with self.assertRaises(ValueError):
+            bundles.bundle(self.root)
+        self.assertEqual((self.root / 'LICENSE').read_bytes(), original)
+        self.assertFalse((self.root / 'skills' / bundles.SKILLS[0] / 'LICENSE').exists())
 
     def test_maintained_document_links_resolve(self):
         paths = [ROOT / 'README.md']
@@ -132,6 +160,7 @@ class BundleTests(unittest.TestCase):
                 skill = (Path(isolated) / name).resolve()
                 shutil.copytree(self.root / "skills" / name, skill)
                 self.assertFalse((skill / 'example').exists())
+                self.assertEqual((skill / 'LICENSE').read_bytes(), (ROOT / 'LICENSE').read_bytes())
                 # Canonical repo directories and sibling skills are absent here.
                 for path in skill.rglob('*.md'):
                     self.assert_local_links(path, skill)

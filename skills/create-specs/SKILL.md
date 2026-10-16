@@ -1,30 +1,26 @@
 ---
 name: create-specs
-description: Create engineering, data-model, behavior, and interface specifications from the user's intended product through a guided conversation, for new or existing codebases, or scaffold blank templates when requested. Use when requirements should come from the user, including resuming a draft; compare existing code against settled specs without implementing the application.
+description: Create or resume product specs from user intent, for new or existing codebases. Use for guided requirements discovery or explicitly requested blank templates; not implementation-derived adoption or maintenance of established specs.
 ---
 
 # Create Specs
 
-Turn the user's intended product into project-owned specifications using Spec-Driven AI, whether or not code already exists.
+Read the [shared writing guide](guides/spec-writing-guide.md) first and follow its context, drafting, ownership, evidence, routing, and completion rules. It links subject guides; read them as needed and open matching templates only for new or missing structure. All resource paths are relative to this skill.
 
-Use this workflow for "Help me describe what the product should do," including "I have code, but I want to define the requirements myself." Use adoption when the user wants requirements derived from the existing implementation, and updates when maintaining established specs. Follow the shared workflow-selection guidance; existing code alone is not a reason to switch to adoption.
+## Create or resume
 
-## Resources
+Run discovery as a continuous conversation, one focused question at a time. If the product idea is not yet explained, start with a simple invitation such as “What would you like your app to do?” Do not combine audience, outcomes, scope, and constraints into an opening questionnaire. If the user already supplied the idea or is resuming, ask about the next material gap instead.
 
-First read [the shared writing guide](guides/spec-writing-guide.md). As needed, read the relevant writing guide: [engineering](guides/engineering-guide.md), [data model](guides/data-model-guide.md), [behavior](guides/behavior-guide.md), or [interface](guides/interface-guide.md). Open matching [templates](templates/) only to create documents or add missing structure.
+Follow the shared guide's [question flow](guides/spec-writing-guide.md#ask-and-save-decisions): use an in-chat question tool when available, wait for the answer, and adapt each follow-up.
 
-Paths are relative to this installed skill. Its resources are self-contained; the shared writing guide governs drafting, evidence, preservation, and completion.
+1. Establish purpose, users, outcomes, scope, and constraints from user intent. Existing code informs compatibility, not desired requirements; code presence alone does not select adoption.
+2. Develop behavior, data, interface, and engineering decisions in dependency order. Save settled decisions and Decision Gaps progressively in their owning specs.
+3. Once target requirements for the agreed scope are settled, compare existing implementation using the shared guide. Record matches, partial matches or conflicts, missing functionality, and unverified areas. Surface omitted existing features for a scope decision. Skip comparison when no implementation exists.
+4. Create or reconcile delivery tracking using the [progress guide](guides/progress-guide.md), covering settled scope and recording unmapped areas. Leave Current Focus unselected unless the user has chosen work.
+5. Add schemas only where needed, integrate project routing, and perform the shared completion review. Report readiness, gaps, and the next decision or implementation task.
 
-## Create or resume intent-led specifications
-
-1. Establish context using the shared writing guide. Develop purpose, audience, core outcomes, scope, and constraints from the user's intent. In an existing project, inspect documentation ownership and relevant compatibility constraints without inferring desired behavior from code. Do not require a new-project/existing-project menu when the user's intent is clear.
-2. Work through behavior, data, interface, and engineering decisions as their dependencies become clear. Save settled decisions progressively into the four specs; use their Decision Gaps to continue across sessions.
-3. Once the target requirements for the agreed scope are settled, assess existing implementation against them using the shared comparison guidance. Preserve verified matches; record partial matches, conflicts, missing functionality, and unverified areas with evidence. Surface existing features outside the target specs for a scope decision rather than assuming they should be retained or deleted. With no implementation, skip the comparison.
-4. Create or reconcile the delivery inventory using the [progress guide](guides/progress-guide.md). Cover settled scope across all four specs, including unscheduled work, and record comparison findings and remaining mapping gaps. Leave current focus unselected unless the user has chosen work.
-5. Add supporting schema files where needed, using suitable formats and preserving existing authoritative contracts, integrate project routing, and perform the shared completion review. Report readiness and the next decision or implementation task without starting application development.
-
-If the user instead wants to document what the code already does, use the shared adoption evidence rules. `adopt-specs` is the dedicated entry point when available; no sibling skill or preliminary blank-template run is required. Preserve established specs and use the shared update rules for targeted changes rather than recreating them.
+If the request instead derives specs from code or maintains established specs, follow the shared guide's adoption or update rules; sibling skills are optional.
 
 ## Templates only
 
-For an explicit request for blank templates, copy the four spec templates plus the empty [progress scaffold](templates/progress.md), and create or merge project routing without an interview. Preserve existing files and add only missing documents. Keep Draft status and placeholders, and do not fabricate a database, empty schema directory, or placeholder schema file. Report the result as a scaffold requiring decisions, not a finished specification.
+For an explicit blank-template request, copy missing spec templates and the empty [progress scaffold](templates/progress.md), then create or merge project routing without an interview. Preserve existing files, Draft status, and placeholders. Do not fabricate a database or placeholder schema files or directories. Report the result as a scaffold requiring decisions.

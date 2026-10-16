@@ -139,8 +139,8 @@ python3 scripts/bundle_skills.py --check
 python3 -m unittest discover -s tests -v
 ```
 
-The bundler manages `guides/` and `templates/` inside the four known skill folders and removes their obsolete generated `example/` directories from earlier bundles. It preserves the root example, skill entrypoints, and files outside these managed directories. Check mode reports missing, changed, or obsolete resources without writing. Tests verify resource links, independent bundles without the application example, synchronization, reruns, and preservation of unrelated files. Run the [behavior scenarios](tests/SCENARIOS.md) in available target agents before a release; packaging tests alone do not establish model behavior.
+The bundler manages `guides/`, `templates/`, and a copy of the root `LICENSE` inside the four known skill folders and removes their obsolete generated `example/` directories from earlier bundles. It preserves the root example, skill entrypoints, and unrelated files. Edit the root license rather than its bundled copies. Check mode reports missing, changed, or obsolete resources without writing. Tests verify resource links, independent bundles with their license and without the application example, synchronization, reruns, and preservation of unrelated files. Run the [behavior scenarios](tests/SCENARIOS.md) in available target agents before a release; packaging tests alone do not establish model behavior.
 
 ## License
 
-No license has been selected yet. Add one before redistributing or accepting external contributions.
+This repository's skills, guides, templates, example, and scripts are licensed under the [MIT License](LICENSE). Each independently installable skill includes a copy of the license.

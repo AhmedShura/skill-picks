@@ -24,7 +24,11 @@ Each workflow creates or maintains its own documents; adoption needs no prelimin
 
 For intent-led creation, establish purpose, users, outcomes, scope, and constraints before infrastructure, even when code exists. Inspect existing documentation ownership and relevant compatibility constraints early, but do not derive desired requirements from current behavior. For adoption, inspect implementation evidence before asking about unsupported intent. For updates, read established specs first and inspect relevant implementation. Follow decision dependencies rather than interviewing file by file.
 
-Ask only about material decisions that inspection and supplied context cannot resolve. Use small batches, explain tradeoffs, and recommend options; unanswered proposals are not requirements. Use ordinary chat when structured questions are unavailable. Do not seek approval again for decisions the user already supplied.
+Across creation, adoption, updates, and implementation, ask only about material decisions that inspection and supplied context cannot resolve. Ask one focused question at a time and choose each follow-up from the user's answer and remaining gaps. Do not append extra questions in prose, hide multiple asks inside one prompt, repeat answered questions, or reconfirm decisions the user already supplied. Explain tradeoffs briefly and recommend options when useful.
+
+Use the host's in-chat question tool when available and permitted in the current mode. In Codex, prefer `request_user_input_async` with one question and no options for an open-ended answer; use `request_user_input` only when its mode and input rules permit the question. Offer choices only for a concrete decision where they help, preserving free-text answers. If no suitable tool is available, ask one short question in ordinary chat and wait for the reply.
+
+Wait for the user's answer before asking the next question or deciding dependent requirements, including when the question tool returns asynchronously. Keep unanswered questions pending; silence and unaccepted recommendations are not decisions. Continue authorized independent work where useful, but do not proceed with work that depends on the missing answer. Save what each answer settles before choosing the next relevant question. When no material gap remains, proceed without inventing an interview.
 
 Save settled decisions and unresolved questions progressively in their owning documents. On pause, leave a usable draft and the next decision. On resume, read saved decisions and gaps before asking more questions.
 

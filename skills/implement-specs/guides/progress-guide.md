@@ -24,7 +24,7 @@ Current Focus records the user-selected item and agreed next items. Leave it uns
 
 ## Select and complete implementation scope
 
-For `implement-specs`, follow explicitly requested scope: a named feature or item, the next item, or an agreed set of items. When the invocation specifies no work, always ask the user to choose before implementing, even if Current Focus is populated. Offer the current item when present, a recommended next eligible item identified by ID and title, all remaining items, or another user-specified scope. Do not reconfirm scope already supplied in the request.
+For `implement-specs`, follow explicitly requested scope: a named feature or item, the next item, or an agreed set of items. When the invocation specifies no work, always ask the user to choose before implementing, even if Current Focus is populated. Follow the shared [question flow](spec-writing-guide.md#ask-and-save-decisions) and ask one scope-selection question offering the current item when present, a recommended next eligible item identified by ID and title, all remaining items, or another user-specified scope. Wait for the answer before selecting work. Do not reconfirm scope already supplied in the request.
 
 Recommend the first unfinished eligible item in the saved user order, respecting dependencies and settled requirements. Verify dependency state against code and checks rather than trusting status alone. Include Needs review items for reassessment; do not rebuild verified matches. If no item is eligible, explain the blockers rather than presenting a nonexistent next item.
 
