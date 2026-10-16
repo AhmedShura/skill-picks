@@ -4,8 +4,9 @@ The `/specs` directory is the source of truth for this project.
 
 ## Specification Map
 
-<!-- Include only applicable schema destinations that exist; point to existing contracts in place. Omit the schema entry if no separate schemas apply. -->
+<!-- Include only destinations that exist. Omit the overview entry for older projects without one. Include only applicable schema destinations; point to existing contracts in place. -->
 
+- `/specs/overview.md` introduces the application, its purpose, users, and product scope. Read it first for context when present; it has no readiness status, and unresolved product context belongs in its optional Open Questions section.
 - `/specs/engineering.md` defines the technology stack, architecture, dependency boundaries, engineering rules, testing requirements, deployment approach, and unresolved technical decisions.
 - `/specs/data-model.md` defines storage systems, data structures, fields, relationships, ownership, lifecycle rules, and invariants.
 - `/specs/schemas/` contains supporting schema files defining data structures and constraints referenced by `/specs/data-model.md`.
@@ -22,9 +23,9 @@ The `/specs` directory is the source of truth for this project.
 
 ## Working With the Specifications
 
-- Before making a change, read every specification relevant to that change. Cross-cutting changes may require all four files.
-- Follow references between specifications instead of duplicating their rules.
-- Respect each specification's status and scope. Drafts can contain settled decisions, but placeholders, proposals, and Decision Gaps are not requirements. Resolve gaps before implementing work that depends on them.
+- Before making a change, read every specification relevant to that change. Cross-cutting changes may require the overview and all four detailed specs. A missing overview in an older project does not block unrelated work or require automatic migration.
+- Follow references between specifications instead of duplicating their rules. Resolve conflicts between overview scope and detailed requirements before dependent work; placeholders and Open Questions are not requirements.
+- Respect product scope and settled decisions. Specifications have no document-level status; placeholders, proposals, and Open Questions are not requirements. Resolve gaps before implementing work that depends on them.
 - Do not invent technologies, data structures, business rules, or interface behavior.
 - Treat intended requirements as the comparison target for existing code. Preserve verified matches and record implementation gaps in progress; do not rewrite requirements merely to match code. An existing feature omitted from specs needs a scope decision before removal.
 - If required information is missing or conflicting, identify the gap and update the appropriate specification before or with the implementation.

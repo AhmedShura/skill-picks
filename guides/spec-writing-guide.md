@@ -8,6 +8,8 @@ Specification-authoring work covers specs, associated schemas, delivery tracking
 
 Read project instructions and existing documentation. Identify the project root, requested application or domain, specification owners and locations, and existing user edits. Default to `specs/` and a root `AGENTS.md` for new projects; preserve compatible existing layouts.
 
+Read an existing overview first for product context. New spec sets include `overview.md` alongside the four detailed specs and progress; use the [overview guide](overview-guide.md) for its structure and ownership. A missing overview in an older project does not block unrelated work or require automatic migration.
+
 Resume drafts and preserve settled requirements outside the requested change. Do not reset documents to templates. If another documentation system owns requirements, agree how to reference it or transfer ownership before creating a competing source.
 
 ## Choose the workflow by the source of requirements
@@ -30,24 +32,27 @@ Use the host's in-chat question tool when available and permitted in the current
 
 Wait for the user's answer before asking the next question or deciding dependent requirements, including when the question tool returns asynchronously. Keep unanswered questions pending; silence and unaccepted recommendations are not decisions. Continue authorized independent work where useful, but do not proceed with work that depends on the missing answer. Save what each answer settles before choosing the next relevant question. When no material gap remains, proceed without inventing an interview.
 
-Save settled decisions and unresolved questions progressively in their owning documents. On pause, leave a usable draft and the next decision. On resume, read saved decisions and gaps before asking more questions.
+Save settled decisions and unresolved questions progressively in their owning documents. Purpose, users, and product scope belong in the overview, with unresolved context in its optional Open Questions section. On pause, leave a usable draft and the next decision. On resume, read saved decisions and gaps before asking more questions.
 
-## Manage readiness
+## Manage unresolved decisions
 
-New specs start with `Status: Draft` below the purpose paragraph. Use `Status: Ready` only after reviewing the document's applicable scope: coverage is complete, requirements are consistent, placeholders are removed, and material gaps are resolved. Ready describes the spec, not implementation completion.
+Specifications do not use document-level status labels. The overview follows the [overview guide](overview-guide.md), with optional Open Questions. The four detailed specs use Open Questions.
 
-End each spec with `Decision Gaps`, outside code fences. Record each unresolved question or coverage gap, its impact, and useful evidence or options. Include owners or dates only when known. Incorporate resolved answers into the spec and remove their gaps; write `None` when none remain.
+Review the applicable scope for coverage, consistent requirements, unresolved placeholders, and material gaps. Report what is settled and what remains unresolved directly; a document label does not establish whether dependent work can proceed.
 
-Settled draft decisions apply within their scope. Placeholders, proposals, and gaps do not authorize dependent implementation. Uninspected areas are coverage gaps; mark intentionally absent UI, storage, or operational areas `Not applicable` with a reason.
+End each detailed spec with `Open Questions`, outside code fences. Record each unresolved question or coverage gap, its impact, and useful evidence or options. Include owners or dates only when known. Incorporate resolved answers into the spec and remove their gaps; write `None` when none remain.
 
-When older specs lack status metadata, add it only to changed documents. Keep changed requirements Draft while unresolved, and report how much coverage was reviewed rather than assuming inherited specs are Ready.
+Settled decisions apply within their scope, even when other parts of the document remain incomplete. Placeholders, proposals, and gaps do not authorize dependent implementation. Uninspected areas are coverage gaps; mark intentionally absent UI, storage, or operational areas `Not applicable` with a reason.
+
+When editing older specs, remove legacy document-level Draft/Ready status lines from the changed documents without altering their requirements. Do not migrate unrelated files automatically. Delivery statuses in progress remain unchanged.
 
 ## Assign information ownership
 
-The four core specifications and any supporting schemas divide ownership as follows:
+The overview, four detailed specifications, and supporting schemas divide ownership as follows:
 
 | Specification or supporting schema | Owns |
 | --- | --- |
+| [Overview](overview-guide.md) | Product purpose, intended users, and product scope |
 | [Engineering](engineering-guide.md) | Technology, architecture, dependencies, testing, and operational constraints |
 | [Data model](data-model-guide.md) | Stored-data semantics, ownership, lifecycle, and invariants |
 | Supporting schemas (optional, linked from the data model) | Separately defined data structures and constraints in an appropriate schema format |
@@ -58,15 +63,15 @@ Keep each fact in one authoritative place; follow references to other specs, API
 
 ## Track delivery
 
-Maintain `specs/progress.md` using the [progress guide](progress-guide.md) and [template](../templates/progress.md). Read that guide when creating or reconciling delivery tracking. Account for all settled scope across the four specs, including unscheduled work; explicitly record any scope still awaiting mapping. Keep requirements and Decision Gaps in their owning specs. Read existing coverage and current focus when resuming; preserve stable IDs, evidence, and user-selected ordering.
+Maintain `specs/progress.md` using the [progress guide](progress-guide.md) and [template](../templates/progress.md). Read that guide when creating or reconciling delivery tracking. Account for all settled scope across the four specs, including unscheduled work; explicitly record any scope still awaiting mapping. Check coverage against overview scope without turning introductory prose into delivery items. Keep detailed requirements and Open Questions in their owning specs, and product-context questions in the overview's Open Questions. Read existing coverage and current focus when resuming; preserve stable IDs, evidence, and user-selected ordering.
 
-The inventory records implementation state independently of spec readiness. Creating or updating it does not authorize application development. Include progress in project routing and the completion review; report mapping and verification limits alongside readiness.
+The inventory records implementation state independently of whether specification decisions are settled. Creating or updating it does not authorize application development. Include progress in project routing and the completion review; report mapping and verification limits alongside unresolved specification decisions.
 
 ## Interpret evidence
 
 For adoption or implementation comparison, inspect relevant code, tests, migrations, configuration, and docs. Cite project-relative paths for non-obvious or disputed findings. Distinguish observed behavior, established intent, and unresolved interpretation; tests alone do not prove intent. Do not read secrets, access production data, or run migrations just to document the project.
 
-Adoption records supported current behavior. Put suspected defects and contradictions in Decision Gaps rather than endorsing or silently redesigning them. For confirmed defects, record intended behavior and the remaining implementation deviation.
+Adoption records supported current behavior. Put suspected defects and contradictions in Open Questions rather than endorsing or silently redesigning them. For confirmed defects, record intended behavior and the remaining implementation deviation.
 
 Resolve drift through explicit user intent or established decisions. Preserve settled requirements while replacements are ambiguous, and ask about the difference. Code is not automatically authoritative over specs, and a documentation change alone does not resolve an implementation deviation.
 
@@ -76,18 +81,18 @@ After intent-led creation has settled the target requirements for the agreed sco
 
 Record verified matches, partial matches or conflicts, missing functionality, and unverified areas in delivery tracking with spec references, useful source paths, verification evidence, and remaining work. These are comparison findings, not new delivery statuses; use the progress guide's existing statuses. Mark Done only with evidence for the full item scope. Keep uninspected and unmapped areas explicit.
 
-Preserve matching implementation. Describe changes needed for gaps without implementing them during spec authoring or weakening requirements to fit the code. Existing features omitted from the target specs need a scope decision; omission alone authorizes neither deletion nor inclusion. Record unresolved scope in the owning spec's Decision Gaps. Surface stored-data, API compatibility, and migration implications for decisions rather than treating existing implementation choices as mandatory requirements.
+Preserve matching implementation. Describe changes needed for gaps without implementing them during spec authoring or weakening requirements to fit the code. Existing features omitted from the target specs need a scope decision; omission alone authorizes neither deletion nor inclusion. Record unresolved product scope in the overview's Open Questions when present; otherwise use the existing owning spec's Open Questions. Surface stored-data, API compatibility, and migration implications for decisions rather than treating existing implementation choices as mandatory requirements.
 
 ## Update project instructions and review
 
 Create or update the project's `AGENTS.md` when running a skill establishes or changes the specification map or delivery-tracking instructions, not when installing or upgrading the skill. Keep global personal instructions and user-level settings outside this work.
 
 - Create a missing root `AGENTS.md` from the [template](../templates/AGENTS.md); otherwise merge into existing sections. Preserve unrelated instructions and user edits, update entries instead of duplicating them, and surface conflicts instead of silently overriding them.
-- Keep the output filename `AGENTS.md`. Below its title, declare the specs authoritative only for the application or domain covered. Map project-root-relative spec paths to their responsibilities; include only applicable schema destinations that exist. Update paths when specs move, are renamed, or split.
+- Keep the output filename `AGENTS.md`. Below its title, declare the specs authoritative only for the application or domain covered. Map project-root-relative spec paths to their responsibilities; include only documents and applicable schema destinations that exist, omitting the overview entry for older projects without one. Update paths when specs move, are renamed, or split.
 - Keep instructions short. Direct agents to consult relevant specs and cross-references, respect draft authority, surface missing or conflicting requirements, and synchronize specs, implementation, and tests when implementing changes. Keep product and technical decisions in their owning specs.
 - Link other existing contracts, glossaries, decisions, generated-code policies, or package instructions only when needed, explaining when to consult them without copying their content.
 - Keep shared project rules in `AGENTS.md`. For Claude Code, preserve existing `CLAUDE.md` instructions and add `@AGENTS.md` only if equivalent routing is absent; adjust the path for nested files. Create a minimal importing `CLAUDE.md` only when requested or needed by the active host. Avoid duplicate rules or imports.
 
-Review progress coverage, statuses, evidence, and selected work using the progress guide. Review affected documents together for ownership, capability references, schema links, state and outcome coverage, and unresolved decisions. Check instruction-map paths and scope, preservation of existing instructions, and that reruns would not add duplicates. Validate behavior YAML and linked schema files with available tools appropriate to their formats where possible; distinguish parser checks from manual review.
+Review progress coverage, statuses, evidence, and selected work using the progress guide. Review the overview and affected detailed specs together for consistent purpose, users, and scope, as well as ownership, capability references, schema links, state and outcome coverage, and unresolved decisions. Check instruction-map paths and scope, preservation of existing instructions, and that reruns would not add duplicates. Validate behavior YAML and linked schema files with available tools appropriate to their formats where possible; distinguish parser checks from manual review.
 
-Inspect the diff and remaining placeholders. Report changed files, reviewed coverage, readiness, material gaps, and implementation implications, including unresolved deviations. Do not claim complete coverage after sampling a large project.
+Inspect the diff and remaining placeholders. Report changed files, reviewed coverage, overview open questions, material gaps, and implementation implications, including unresolved deviations. Do not claim complete coverage after sampling a large project.

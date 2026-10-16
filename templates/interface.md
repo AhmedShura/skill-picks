@@ -2,9 +2,7 @@
 
 This file defines what users see and how they interact with the application, including its design system, layouts, screens, states, actions, components, responsive behavior, accessibility, and user-facing copy. It is the source of truth for presentation and interaction.
 
-Status: Draft
-
-<!-- Keep applicable sections. Resolve placeholders and material Decision Gaps before marking Ready. -->
+<!-- Keep applicable sections. Resolve placeholders and material Open Questions before implementing dependent work. -->
 
 # Design System
 
@@ -121,7 +119,7 @@ Status: Draft
 - Rules: [rules]
 - Used by: [consumers]
 
-## Decision Gaps
+## Open Questions
 
 <!-- Include impact; add an owner or date only when known. Write None when resolved. -->
 

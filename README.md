@@ -4,7 +4,7 @@
 
 Spec-Driven AI provides four skills for your AI coding agent: turn an idea into written requirements, document an existing application, maintain those requirements, and build software from them.
 
-The skills organize your project into **four specification files** covering behavior, data, engineering, and interface, plus **a progress file** that tracks delivery. A root `AGENTS.md` points your agent to these documents so it can use your decisions across sessions. When your intent changes, update the specs, then bring the software into alignment.
+The skills organize your project into **an application overview**, **four detailed specification files** covering behavior, data, engineering, and interface, plus **a progress file** that tracks delivery. A root `AGENTS.md` points your agent to these documents so it can use your decisions across sessions. When your intent changes, update the specs, then bring the software into alignment.
 
 ## Start here
 
@@ -74,10 +74,11 @@ When requirements change, use `update-specs` before implementing the change. You
 
 ## The specification files
 
-The four core specs describe what to build and the constraints it must satisfy. The fifth file, `progress.md`, records delivery against those requirements.
+The overview introduces the application, its users, and product boundaries. The four detailed specs describe what to build and the constraints it must satisfy. The progress file records delivery against those requirements.
 
 | File | What belongs here | Writing guide |
 | --- | --- | --- |
+| `overview.md` | Application purpose, users, product scope, and optional Open Questions | [Overview](guides/overview-guide.md) |
 | `behavior.md` | Capabilities, triggers, business rules, and observable outcomes | [Behavior](guides/behavior-guide.md) |
 | `data-model.md` | Stored-data meaning, ownership, lifecycle, and invariants | [Data model](guides/data-model-guide.md) |
 | `engineering.md` | Stack, architecture, dependencies, testing, and operational constraints | [Engineering](guides/engineering-guide.md) |
@@ -89,6 +90,7 @@ Default project layout:
 ```text
 AGENTS.md
 specs/
+  overview.md
   behavior.md
   data-model.md
   engineering.md
@@ -101,7 +103,9 @@ specs/
 
 **Optional schemas.** Link separate schema files when needed, or reference existing authoritative contracts in place. Keep each fact in one authoritative place: schemas own their structures and constraints, while the data model explains meaning and lifecycle. See the [schema ownership guidance](guides/data-model-guide.md#keep-schema-ownership-unambiguous).
 
-**Specification readiness.** Specs start with `Status: Draft`; unresolved questions belong in `Decision Gaps`. A spec becomes `Status: Ready` when its applicable scope is covered and material gaps are resolved. Ready describes the requirements, not whether the software is complete.
+**Application context.** Read `overview.md` first. It starts with a short purpose paragraph, followed by Users and Scope; include Open Questions only while questions remain. It has no Draft/Ready status. Detailed requirements stay in their owning specs. Existing projects do not need an automatic migration just because an overview is absent.
+
+**Unresolved decisions.** Specs have no document-level status. The four detailed specs record unresolved questions and coverage gaps in `Open Questions`; the overview uses optional `Open Questions`. Settled requirements can guide work while unrelated questions remain open. Resolve material gaps before dependent implementation.
 
 **Delivery progress.** `progress.md` accounts for agreed scope and records selected work separately in Current Focus. Items use `Not started`, `In progress`, `Blocked`, `Done`, or `Needs review`. Done requires the full item's requirements and required checks to be satisfied; unknown implementation remains Needs review. See the [progress guide](guides/progress-guide.md) for scope selection, dependencies, and verification.
 
@@ -109,18 +113,18 @@ For writing principles, cross-file consistency, and handling existing implementa
 
 ## Examples and manual setup
 
-Explore the [social-app specification example](example/) to see the files together, including [behavior](example/behavior.md), [interface](example/interface.md), and a [delivery inventory](example/progress.md). It demonstrates specifications for an app using MySQL and Redis, including DBML schemas; it is not an implemented application. The example stays in this repository and is not bundled with the skills.
+Explore the [social-app specification example](example/) to see the files together, including the [overview](example/overview.md), [behavior](example/behavior.md), [interface](example/interface.md), and a [delivery inventory](example/progress.md). It demonstrates specifications for an app using MySQL and Redis, including DBML schemas; it is not an implemented application. The example stays in this repository and is not bundled with the skills.
 
 If you prefer to write the documents yourself, the templates and guides work without installing anything:
 
-1. Copy the four spec templates and `progress.md` from [`templates/`](templates/) into `specs/`, preserving existing specifications.
+1. Copy `overview.md`, the four detailed spec templates, and `progress.md` from [`templates/`](templates/) into `specs/`, preserving existing specifications.
 2. Create a root `AGENTS.md` from the [agent-instructions template](templates/AGENTS.md), or merge its map and working rules into your existing file.
-3. Fill in settled decisions using the [spec-writing guide](guides/spec-writing-guide.md). Record open questions in Decision Gaps and link optional schemas only where needed.
-4. Map agreed scope into `progress.md` using the [progress guide](guides/progress-guide.md), then review consistency and readiness. Keep specs, progress, code, and tests synchronized as you implement.
+3. Fill in settled decisions using the [spec-writing guide](guides/spec-writing-guide.md). Record unresolved questions in the owning spec's Open Questions section. Link optional schemas only where needed.
+4. Map agreed scope into `progress.md` using the [progress guide](guides/progress-guide.md), then review consistency, coverage, and unresolved decisions. Keep specs, progress, code, and tests synchronized as you implement.
 
 ## Contributing
 
-Contributions should be practical, technology-neutral where possible, and consistent with the four-spec model.
+Contributions should be practical, technology-neutral where possible, and consistent with the overview, four detailed specs, and progress structure.
 
 | Folder | Purpose |
 | --- | --- |

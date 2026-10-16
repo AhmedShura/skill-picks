@@ -2,9 +2,7 @@
 
 This file defines how the application is built and operated, including its technologies, architecture, dependency boundaries, implementation constraints, testing requirements, deployment approach, and unresolved technical decisions. It is the source of truth for technical choices.
 
-Status: Draft
-
-<!-- Keep applicable sections. Resolve placeholders and material Decision Gaps before marking Ready. -->
+<!-- Keep applicable sections. Resolve placeholders and material Open Questions before implementing dependent work. -->
 
 ## Technology Stack
 
@@ -59,7 +57,7 @@ Status: Draft
 - Migrations: [ordering and compatibility rules]
 - Observability: [required signals and tools]
 
-## Decision Gaps
+## Open Questions
 
 <!-- Include impact; add an owner or date only when known. Write None when resolved. -->
 

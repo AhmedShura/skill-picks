@@ -2,7 +2,7 @@
 
 The interface owns what users see and how they interact: design tokens, layouts, screens, states, components, responsive behavior, accessibility, and copy. Reference stored data from the data model and business capabilities by their exact names from behavior.
 
-Use the [interface template](../templates/interface.md) for structure and the [shared writing guide](spec-writing-guide.md) for drafting and readiness. Explicitly identify inapplicable areas for products without a visual UI.
+Use the [interface template](../templates/interface.md) for structure and the [shared writing guide](spec-writing-guide.md) for drafting and unresolved decisions. Explicitly identify inapplicable areas for products without a visual UI.
 
 ## Define shared presentation once
 
@@ -56,4 +56,4 @@ Keep screen-only responsive requirements, accessibility exceptions, and exact co
 
 ## Review before marking ready
 
-Check capability and data references, state coverage, action recovery, responsive changes, themes, and accessibility. Use the [shared readiness rules](spec-writing-guide.md#manage-readiness) for missing decisions and coverage.
+Check capability and data references, state coverage, action recovery, responsive changes, themes, and accessibility. Use the [shared open-question rules](spec-writing-guide.md#manage-unresolved-decisions) for missing decisions and coverage.

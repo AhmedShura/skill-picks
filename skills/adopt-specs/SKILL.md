@@ -14,7 +14,7 @@ When evidence leaves a material decision unresolved, follow the shared [question
 1. Establish scope and documentation ownership. Inspect relevant manifests, entry points, architecture boundaries, tests, schemas and migrations, API contracts, UI routes and components, and operational configuration.
 2. Inventory components, storage, capabilities and initiating sources, and interface destinations. Track inspected and uninspected areas. For large repositories, agree a bounded application or domain and proceed incrementally.
 3. Present supported findings and contradictions. Ask about intent evidence cannot establish; use the shared evidence rules for suspected and confirmed defects.
-4. Progressively draft the four specs and applicable schemas, retaining useful source paths and coverage gaps in their owning documents for resumption.
+4. Draft the overview using the [overview guide](guides/overview-guide.md), deriving supported context from evidence and asking about purpose, users, or exclusions evidence cannot establish. Keep unresolved context in Open Questions; missing features do not establish non-goals. Progressively draft the four detailed specs and applicable schemas, retaining useful source paths and coverage gaps in their owning documents for resumption.
 5. Reconcile delivery tracking using the [progress guide](guides/progress-guide.md). Record implementation evidence and unmapped scope; unverified coverage is Needs review, not Done.
 6. Integrate routing and perform the shared completion review, reporting baseline coverage and remaining deviations.
 

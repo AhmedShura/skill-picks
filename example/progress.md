@@ -15,6 +15,7 @@ This is an illustrative inventory for the social-app specifications in this dire
 
 ## Coverage
 
+- Product boundaries: The inventory covers the scope in [overview.md](overview.md); its introductory context does not create separate delivery items.
 - Mapped scope: All five capabilities in [behavior.md](behavior.md), the storage systems and invariants in [data-model.md](data-model.md) and its linked schemas, all sections of [engineering.md](engineering.md), and the design system, global rules, layouts, screens, and components in [interface.md](interface.md).
 - Shared requirements: P01 covers the foundation. P02–P06 each also include applicable engineering rules, data invariants, and global interface rules; completing P01 does not verify those feature-specific obligations.
 - Awaiting mapping: None for the current example specs. Any unresolved specification decisions remain in their owning documents.

@@ -1,6 +1,6 @@
 # Implementation progress guide
 
-Use `specs/progress.md` to track all settled specification scope, including work the user has not scheduled. It is a supporting delivery document, not a fifth core specification. Requirements and unresolved decisions stay in their owning specs. Spec readiness and implementation completion are independent.
+Use `specs/progress.md` to track all settled specification scope, including work the user has not scheduled. It is a supporting delivery document, not a requirements specification. The standard document set also includes an application overview. Requirements and unresolved decisions stay in their owning specs. Settled requirements do not establish implementation completion.
 
 Start with the [progress template](../templates/progress.md). Preserve an existing compatible location and map it in project instructions.
 
@@ -14,7 +14,7 @@ Detailed items are authoritative for delivery state; the index is a summary. Upd
 
 ## Map scope and select work
 
-Record which specification areas have been mapped and which still await review under Coverage. Review all four specs: include shared engineering work, stored-data invariants, and interface requirements as well as behavior capabilities. Reference applicable supporting schemas through their owning data requirements. A complete inventory does not mean implementation has been inspected or verified.
+Record which specification areas have been mapped and which still await review under Coverage. Check coverage against overview scope when present, exposing unmapped scope without creating tasks from introductory prose. Review all four detailed specs: include shared engineering work, stored-data invariants, and interface requirements as well as behavior capabilities. Reference applicable supporting schemas through their owning data requirements. A complete inventory does not mean implementation has been inspected or verified.
 
 Use coarse delivery items for features, feature slices, or shared infrastructure. Link to the owning spec sections; for capabilities inside YAML, link to the document and name the exact capability. Do not copy requirements into a competing source. Cross-cutting rules may apply to multiple items: completing shared infrastructure does not verify every feature's compliance with those rules.
 
@@ -48,7 +48,7 @@ Done applies to the entire item, including applicable behavior, data, interface,
 
 ## Maintain through each workflow
 
-- **Create:** Inventory requirements from user intent as decisions are saved, with or without existing code. With no implementation, use Not started. Once target requirements for the agreed scope are settled, compare existing code against them: record verified matches, partial matches or conflicts, missing functionality, and unverified areas as evidence and remaining work using the existing statuses. Do not reset existing implementation to Not started or infer Done from code presence. Keep unresolved decisions in the specs' Decision Gaps; link dependent items to those gaps and mark them Blocked when necessary. For blank-template requests, create only the empty progress scaffold.
+- **Create:** Inventory requirements from user intent as decisions are saved, with or without existing code. With no implementation, use Not started. Once target requirements for the agreed scope are settled, compare existing code against them: record verified matches, partial matches or conflicts, missing functionality, and unverified areas as evidence and remaining work using the existing statuses. Do not reset existing implementation to Not started or infer Done from code presence. Keep unresolved decisions in the owning spec's Open Questions; link dependent items to those gaps and mark them Blocked when necessary. For blank-template requests, create only the empty progress scaffold.
 - **Adopt:** Compare specs with inspected implementation and checks. Use Needs review for unverified areas, record partial work accurately, and require evidence before marking Done. Keep unmapped areas explicit instead of claiming complete coverage after sampling.
 - **Update:** Reconcile affected items alongside spec changes. Reassess dependent items as well as direct references; mark affected Done items Needs review until checked against the changed requirements. Preserve unaffected evidence and current user choices. Add newly settled scope, update references after renames, and remove obsolete scope from the active inventory while repairing dependencies and focus references. Never silently substitute a new focus for removed work. Retain partial items for any scope that still applies; version control holds the removed history.
 - **Implement:** Read progress and relevant specs, inspect the current implementation, and resolve stale claims before resuming. Work within the user's authorized scope and update progress alongside code and tests. Before stopping, record remaining work, blockers, verification limits, and the next concrete step. Do not rewrite requirements to make the implementation look complete.
@@ -57,4 +57,4 @@ When adding tracking to existing specs, preserve the documents and build the mis
 
 ## Review
 
-Check that every item has exactly one index row in document order, links reach its heading, index and detail statuses match, and the bold status is its first field. Check coverage against all four specs, including unscheduled scope and shared constraints. Check that IDs and references remain usable, selected work matches user intent, blockers state an unblock condition, and Done claims have evidence for the full item. Explain coverage and verification limits in the handoff. Do not treat a scaffold as a populated inventory or a populated inventory as delivered software.
+Check that every item has exactly one index row in document order, links reach its heading, index and detail statuses match, and the bold status is its first field. Check coverage against overview scope and all four detailed specs, including unscheduled scope and shared constraints. Check that IDs and references remain usable, selected work matches user intent, blockers state an unblock condition, and Done claims have evidence for the full item. Explain coverage and verification limits in the handoff. Do not treat a scaffold as a populated inventory or a populated inventory as delivered software.

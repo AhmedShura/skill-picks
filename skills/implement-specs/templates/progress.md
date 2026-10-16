@@ -14,7 +14,7 @@ leave it empty until actual items exist. -->
 ## Coverage
 
 - Mapped scope: None yet.
-- Awaiting mapping: Review all four core specs for settled requirements, including unscheduled work.
+- Awaiting mapping: Review all four detailed specs for settled requirements, including unscheduled work; check coverage against overview scope when present without turning introductory prose into tasks.
 
 ## Current Focus
 

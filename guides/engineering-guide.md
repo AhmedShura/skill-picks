@@ -2,7 +2,7 @@
 
 Engineering owns how the application is built and operated: technology choices, architecture, dependency boundaries, testing, and operational constraints. Product permissions belong in behavior; stored-data semantics belong in the data model; presentation belongs in the interface.
 
-Use the [engineering template](../templates/engineering.md) for structure and the [shared writing guide](spec-writing-guide.md) for drafting and readiness.
+Use the [engineering template](../templates/engineering.md) for structure and the [shared writing guide](spec-writing-guide.md) for drafting and unresolved decisions.
 
 ## Define meaningful boundaries
 
@@ -34,4 +34,4 @@ Deployment guidance should let a contributor operate the system without inventin
 
 ## Review before marking ready
 
-Check that responsibilities and dependency rules agree, required checks are executable, and operational choices are concrete. Leave unanswered technical choices in Decision Gaps using the [shared readiness rules](spec-writing-guide.md#manage-readiness). Do not turn undecided infrastructure choices into defaults.
+Check that responsibilities and dependency rules agree, required checks are executable, and operational choices are concrete. Leave unanswered technical choices in Open Questions using the [shared open-question rules](spec-writing-guide.md#manage-unresolved-decisions). Do not turn undecided infrastructure choices into defaults.

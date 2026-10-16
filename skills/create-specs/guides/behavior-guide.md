@@ -2,7 +2,7 @@
 
 Behavior owns what the application can do: initiating sources, requirements for success, business rules, and externally observable effects. Technical mechanisms belong in engineering, data invariants in the data model, and presentation or failure messages in the interface or API contract.
 
-Use the [behavior template](../templates/behavior.md) for one repeatable YAML capability and the [shared writing guide](spec-writing-guide.md) for drafting and readiness.
+Use the [behavior template](../templates/behavior.md) for one repeatable YAML capability and the [shared writing guide](spec-writing-guide.md) for drafting and unresolved decisions.
 
 ## Name one outcome per capability
 
@@ -57,4 +57,4 @@ This illustrates the shape; its roles and rules are not product defaults.
 
 ## Review before marking ready
 
-Check every initiating source, permission, precondition, and observable outcome. Verify exact capability-name references from the interface and avoid duplicating stored-data constraints. Keep Decision Gaps outside the YAML fence; use the [shared readiness rules](spec-writing-guide.md#manage-readiness).
+Check every initiating source, permission, precondition, and observable outcome. Verify exact capability-name references from the interface and avoid duplicating stored-data constraints. Keep Open Questions outside the YAML fence; use the [shared open-question rules](spec-writing-guide.md#manage-unresolved-decisions).

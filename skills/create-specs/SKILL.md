@@ -13,14 +13,14 @@ Run discovery as a continuous conversation, one focused question at a time. If t
 
 Follow the shared guide's [question flow](guides/spec-writing-guide.md#ask-and-save-decisions): use an in-chat question tool when available, wait for the answer, and adapt each follow-up.
 
-1. Establish purpose, users, outcomes, scope, and constraints from user intent. Existing code informs compatibility, not desired requirements; code presence alone does not select adoption.
-2. Develop behavior, data, interface, and engineering decisions in dependency order. Save settled decisions and Decision Gaps progressively in their owning specs.
+1. Establish purpose, users, outcomes, scope, and constraints from user intent. Save purpose, users, and product scope progressively in the overview using the [overview guide](guides/overview-guide.md). Existing code informs compatibility, not desired requirements; code presence alone does not select adoption.
+2. Develop behavior, data, interface, and engineering decisions in dependency order. Save settled decisions and Open Questions progressively in their owning specs.
 3. Once target requirements for the agreed scope are settled, compare existing implementation using the shared guide. Record matches, partial matches or conflicts, missing functionality, and unverified areas. Surface omitted existing features for a scope decision. Skip comparison when no implementation exists.
 4. Create or reconcile delivery tracking using the [progress guide](guides/progress-guide.md), covering settled scope and recording unmapped areas. Leave Current Focus unselected unless the user has chosen work.
-5. Add schemas only where needed, integrate project routing, and perform the shared completion review. Report readiness, gaps, and the next decision or implementation task.
+5. Add schemas only where needed, integrate project routing, and perform the shared completion review. Report reviewed coverage, gaps, and the next decision or implementation task.
 
 If the request instead derives specs from code or maintains established specs, follow the shared guide's adoption or update rules; sibling skills are optional.
 
 ## Templates only
 
-For an explicit blank-template request, copy missing spec templates and the empty [progress scaffold](templates/progress.md), then create or merge project routing without an interview. Preserve existing files, Draft status, and placeholders. Do not fabricate a database or placeholder schema files or directories. Report the result as a scaffold requiring decisions.
+For an explicit blank-template request, copy missing spec templates, including the [overview](templates/overview.md), and the empty [progress scaffold](templates/progress.md), then create or merge project routing without an interview. Preserve existing files and placeholders. None of the spec templates has a document-level status; the overview uses optional Open Questions and the four detailed specs use Open Questions. Do not fabricate a database or placeholder schema files or directories. Report the result as a scaffold requiring decisions.

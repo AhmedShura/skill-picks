@@ -2,9 +2,7 @@
 
 This file defines the data the application owns, where it is stored, how entities relate, and which data-level rules must always hold. It is the source of truth for storage, fields, relationships, ownership, and invariants.
 
-Status: Draft
-
-<!-- Keep applicable sections. Resolve placeholders and material Decision Gaps before marking Ready. -->
+<!-- Keep applicable sections. Resolve placeholders and material Open Questions before implementing dependent work. -->
 
 # Global Data Rules
 
@@ -74,7 +72,7 @@ Status: Draft
 
 - [cross-structure invariant, or None]
 
-## Decision Gaps
+## Open Questions
 
 <!-- Include impact; add an owner or date only when known. Write None when resolved. -->
 

@@ -48,7 +48,7 @@ This file defines how the application is built and operated, including its techn
 - Prohibited patterns: Do not write cached data before its authoritative MySQL transaction commits; commit the durable change first and then invalidate related cache namespaces.
 - Prohibited patterns: Do not store business-critical data only in Redis; use MySQL because Redis is disposable and rebuildable.
 - Prohibited patterns: Do not introduce a frontend framework; use server-rendered HTML and vanilla JavaScript because the example intentionally demonstrates a minimal web stack.
-- Scope: Account registration, login, and session storage are outside this example.
+- Product scope: See [overview.md](overview.md) for the authentication features excluded from this example.
 
 ## Testing
 
@@ -71,6 +71,6 @@ This file defines how the application is built and operated, including its techn
 - Migrations: MySQL schema changes use forward migrations that are applied before code requiring the new schema; production zero-downtime and rollback policies are outside this example.
 - Observability: Application logs include request and stable failure identifiers and exclude post bodies, credentials, secrets, SQL, and Redis values; production metrics, tracing, dashboards, and alerting are outside this example.
 
-## Decision Gaps
+## Open Questions
 
 - None within the scope of this example.

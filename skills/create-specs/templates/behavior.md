@@ -2,9 +2,7 @@
 
 This file defines what the application can do, every source that can initiate each capability, the requirements for success, and the externally observable effects. It is the source of truth for business capabilities and rules.
 
-Status: Draft
-
-<!-- Resolve placeholders and material Decision Gaps before marking Ready. -->
+<!-- Resolve placeholders and material Open Questions before implementing dependent work. -->
 
 ```yaml
 # Repeat for each capability; use a stable verb-object name.
@@ -18,7 +16,7 @@ Status: Draft
     - An externally observable outcome
 ```
 
-## Decision Gaps
+## Open Questions
 
 <!-- Include impact; add an owner or date only when known. Write None when resolved. -->
 
