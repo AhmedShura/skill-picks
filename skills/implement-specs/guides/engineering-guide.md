@@ -26,12 +26,12 @@ Prefer a rule such as "Only the persistence module may import the database clien
 
 ## Specify verification and operation
 
-For each applicable test level—unit, integration, end-to-end, contract, accessibility, performance, or security—name the tools, locations, scope, and expectations. Include workload thresholds where relevant. Delete inapplicable optional entries or use `None` when absence is intentional.
+For each applicable test level—unit, integration, end-to-end, contract, accessibility, performance, or security—name the tools, locations, scope, and expectations. Include workload thresholds where relevant. Retain the template test-level fields: use `Not applicable` with a reason, `None` for intentional absence, or an Open Question for undecided coverage.
 
 Give exact local commands or CI jobs required for acceptance. Describe fixtures, clocks, databases, external services, doubles, cleanup, and isolation when these affect reliability.
 
-Deployment guidance should let a contributor operate the system without inventing a provider or release strategy. Cover environments, hosting, build artifacts, versioning, release ownership and approvals, configuration and secret management, migration ordering and backfills, backward compatibility, rollback, and observability. Specify essential logs, metrics, traces, audits, alerts, and sensitive-data handling as applicable.
+Deployment includes local installation, embedded-host distribution, CLI delivery, and library consumption as well as hosting. Keep the template fields without inventing cloud infrastructure. Deployment guidance should let a contributor operate the system without inventing a provider or release strategy. Cover environments, hosting, build artifacts, versioning, release ownership and approvals, configuration and secret management, migration ordering and backfills, backward compatibility, rollback, and observability. Specify essential logs, metrics, traces, audits, alerts, and sensitive-data handling as applicable.
 
-## Review before marking ready
+## Review coverage
 
 Check that responsibilities and dependency rules agree, required checks are executable, and operational choices are concrete. Leave unanswered technical choices in Open Questions using the [shared open-question rules](spec-writing-guide.md#manage-unresolved-decisions). Do not turn undecided infrastructure choices into defaults.

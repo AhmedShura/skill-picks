@@ -2,7 +2,7 @@
 
 This file defines how the application is built and operated, including its technologies, architecture, dependency boundaries, implementation constraints, testing requirements, deployment approach, and unresolved technical decisions. It is the source of truth for technical choices.
 
-<!-- Keep applicable sections. Resolve placeholders and material Open Questions before implementing dependent work. -->
+<!-- Required structure: preserve canonical headings, order, and field labels. Retain inapplicable required sections with a reason. Only explicitly optional sections may be omitted. Resolve placeholders and material Open Questions before dependent implementation. -->
 
 ## Technology Stack
 
@@ -14,6 +14,7 @@ This file defines how the application is built and operated, including its techn
 - Technologies: [languages, frameworks, libraries, and versions]
 - Interfaces: [APIs, protocols, packages, or other boundaries]
 - Constraints: [component-specific restrictions]
+- Supported platforms and compatibility: [platforms, runtime/host versions, compatibility requirements or unresolved choices]
 
 ## Architecture
 
@@ -24,6 +25,8 @@ This file defines how the application is built and operated, including its techn
   - [component] may depend on [component or abstraction]
   - [component] must not depend on [component or technology]
 - Communication: [how components interact]
+- Interface and protocol contracts: [owned APIs, tools, commands, messages, or package contracts and their boundaries]
+- Runtime lifecycle: [startup, shutdown, background work, resource cleanup, and restart behavior; not applicable with reason for non-runtime artifacts]
 - Data access: [which components access storage and through which boundary]
 
 ## Engineering Rules
@@ -50,9 +53,12 @@ This file defines how the application is built and operated, including its techn
 
 ## Deployment
 
+<!-- Applies to hosted services, local/embedded applications, CLIs, and libraries. Do not invent cloud infrastructure. -->
 - Environments: [environments]
 - Build and release: [workflow]
-- Hosting: [provider or platform]
+- Hosting: [host/platform, local execution, or not applicable with reason]
+- Installation and distribution: [how users obtain, install, and start the application or consume the package]
+- Upgrades and rollback: [compatibility, upgrade and recovery policy, or unresolved decision]
 - Configuration and secrets: [management approach]
 - Migrations: [ordering and compatibility rules]
 - Observability: [required signals and tools]

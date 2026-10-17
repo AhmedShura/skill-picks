@@ -5,7 +5,7 @@ description: Create or resume specs from an existing implementation using code, 
 
 # Adopt Specs
 
-Read the [shared writing guide](guides/spec-writing-guide.md) first and follow its context, drafting, ownership, evidence, routing, and completion rules. It links subject guides; read them as needed and open matching templates only for new or missing structure. All resource paths are relative to this skill.
+Read the [shared writing guide](guides/spec-writing-guide.md) first and follow its context, drafting, ownership, evidence, routing, and completion rules. It links subject guides; read them as needed and read matching templates whenever creating, editing, or reviewing specs. Follow the shared required-structure contract; match the template format exactly and add no unsolicited prose, fields, or headings. Ask before replacing manual or uncertain-origin structural edits unless migration is already authorized. All resource paths are relative to this skill.
 
 ## Establish a baseline
 

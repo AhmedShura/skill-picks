@@ -4,11 +4,23 @@ The interface owns what users see and how they interact: design tokens, layouts,
 
 Use the [interface template](../templates/interface.md) for structure and the [shared writing guide](spec-writing-guide.md) for drafting and unresolved decisions. Explicitly identify inapplicable areas for products without a visual UI.
 
+## Settle visual direction
+
+For intent-led UI creation and updates that change visual design, inspect supplied references, established design decisions, and relevant existing styles. Present the existing palette and typography for review, or recommend concrete defaults when none are established. Show semantic color roles with actual values and a typography scale with font families, sizes, weights, and line heights; use a compact table, swatches, or a preview when useful. Describe the intended appearance, not just token names or a CSS path.
+
+Ask one focused question about accepting or changing the presented visual proposal, then refine only the parts the user wants to change. Related values can form one coherent proposal; do not turn it into a questionnaire requiring a separate answer for every token. Approval of interactions, layouts, or a broadly described dashboard experience does not approve unseen colors and typography. A direction such as “warm and calm” guides a proposal but does not settle its concrete values.
+
+Obtain approval of the presented values or explicit delegation to choose them. With delegation, choose and record values within the delegated scope without requiring another approval round. Preserve already approved visual choices without reconfirming them. Record the selected direction and its basis: user-supplied requirements, approval, or delegation. Keep unaccepted proposals and missing values in Open Questions; silence does not settle them.
+
+Adoption records observed styling and its evidence without requiring design approval or a redesign interview. Targeted updates revisit only affected decisions. Skip this checkpoint for nonvisual products and explicit blank-template requests.
+
 ## Define shared presentation once
 
 Specify semantic colors; font families and fallbacks; named sizes, weights, and line heights; spacing, borders, radii, and shadows; content widths and breakpoints; minimum touch-target dimensions; and motion durations, easing, and reduced-motion behavior. Use tokens or exact values so implementation does not invent them. State where styles and elevation levels apply.
 
-For themes, use the same semantic token names with values for every supported theme. Define selection: default, system preference, user override, persistence, fallback, and whether changes apply immediately. Screens consume semantic tokens such as Surface or Primary text, not theme-specific values. Check contrast and state visibility in every theme. Document any theme-switching control under its owning screen or component.
+Keep settled values in this spec or reference an explicitly authoritative design system with identifiable tokens and resolvable values. An implementation stylesheet is evidence of current styling, not automatically an approved design-system contract. Avoid duplicating values when a referenced design system owns them.
+
+Use the template color table with a Token column and one value column per supported theme (Value for a single theme). Do not add duplicate Theme subsections or prose that repeats the table. Retain canonical semantic roles; add rows only for actual extra tokens as permitted by the template. Put presets and custom-fill rules in Color rules. For themes, use the same semantic token names with values for every supported theme. Define selection: default, system preference, user override, persistence, fallback, and whether changes apply immediately. Screens consume semantic tokens such as Surface or Primary text, not theme-specific values. Check contrast and state visibility in every theme. Document any theme-switching control under its owning screen or component.
 
 Global rules cover shared form validation timing, pending and duplicate-submission behavior, retained input and autosave, destructive-action confirmation or recovery, and feedback conventions. Specify an accessibility target and expectations for keyboard operation, focus, semantics, labels, announcements, contrast, zoom, and assistive technology. For localization, include supported and fallback locales, translation ownership, text direction, and date, time, number, currency, and timezone formatting. Address offline behavior, optimistic updates, privacy, analytics, authentication prompts, and session expiry when applicable. Put exceptions beside the affected screen or component.
 
@@ -54,6 +66,8 @@ For each meaningful control, gesture, shortcut, automatic interaction, or naviga
 
 Keep screen-only responsive requirements, accessibility exceptions, and exact copy under Screen-Specific Rules. Do not substitute a business effect for a description of what the user sees.
 
-## Review before marking ready
+## Review coverage
 
 Check capability and data references, state coverage, action recovery, responsive changes, themes, and accessibility. Use the [shared open-question rules](spec-writing-guide.md#manage-unresolved-decisions) for missing decisions and coverage.
+
+Check that applicable visual foundations resolve to concrete values and that their decision basis matches the workflow. Vague color names, “system typography” without a concrete font stack and scale, and unexplained CSS links do not establish complete coverage. Distinguish an approved direction from settled tokens; record missing values or unaccepted proposals as gaps rather than declaring appearance settled.

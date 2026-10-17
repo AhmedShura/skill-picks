@@ -5,7 +5,7 @@ description: Create or resume product specs from user intent, for new or existin
 
 # Create Specs
 
-Read the [shared writing guide](guides/spec-writing-guide.md) first and follow its context, drafting, ownership, evidence, routing, and completion rules. It links subject guides; read them as needed and open matching templates only for new or missing structure. All resource paths are relative to this skill.
+Read the [shared writing guide](guides/spec-writing-guide.md) first and follow its context, drafting, ownership, evidence, routing, and completion rules. It links subject guides; read them as needed and read matching templates whenever creating, editing, or reviewing specs. Follow the shared required-structure contract; match the template format exactly and add no unsolicited prose, fields, or headings. Ask before replacing manual or uncertain-origin structural edits unless migration is already authorized. All resource paths are relative to this skill.
 
 ## Create or resume
 
@@ -14,10 +14,10 @@ Run discovery as a continuous conversation, one focused question at a time. If t
 Follow the shared guide's [question flow](guides/spec-writing-guide.md#ask-and-save-decisions): use an in-chat question tool when available, wait for the answer, and adapt each follow-up.
 
 1. Establish purpose, users, outcomes, scope, and constraints from user intent. Save purpose, users, and product scope progressively in the overview using the [overview guide](guides/overview-guide.md). Existing code informs compatibility, not desired requirements; code presence alone does not select adoption.
-2. Develop behavior, data, interface, and engineering decisions in dependency order. Save settled decisions and Open Questions progressively in their owning specs.
+2. Develop behavior, data, interface, and engineering decisions in dependency order. For visual UIs, follow the interface guide's [visual-direction checkpoint](guides/interface-guide.md#settle-visual-direction) before treating appearance as settled. Save settled decisions and Open Questions progressively in their owning specs.
 3. Once target requirements for the agreed scope are settled, compare existing implementation using the shared guide. Record matches, partial matches or conflicts, missing functionality, and unverified areas. Surface omitted existing features for a scope decision. Skip comparison when no implementation exists.
 4. Create or reconcile delivery tracking using the [progress guide](guides/progress-guide.md), covering settled scope and recording unmapped areas. Leave Current Focus unselected unless the user has chosen work.
-5. Add schemas only where needed, integrate project routing, and perform the shared completion review. Report reviewed coverage, gaps, and the next decision or implementation task.
+5. Create spec-owned schemas for application-owned structured data using the [data model guide](guides/data-model-guide.md#keep-schema-ownership-unambiguous); existing executable schemas are not a substitute. Integrate project routing and perform the shared completion review. Report reviewed coverage, gaps, and the next decision or implementation task.
 
 If the request instead derives specs from code or maintains established specs, follow the shared guide's adoption or update rules; sibling skills are optional.
 

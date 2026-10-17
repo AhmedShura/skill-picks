@@ -5,7 +5,7 @@ description: Maintain established specs when requirements change or compare impl
 
 # Update Specs
 
-Read the [shared writing guide](guides/spec-writing-guide.md) first and follow its context, drafting, ownership, evidence, routing, and completion rules. It links subject guides; read them as needed and open matching templates only for new or missing structure. All resource paths are relative to this skill.
+Read the [shared writing guide](guides/spec-writing-guide.md) first and follow its context, drafting, ownership, evidence, routing, and completion rules. It links subject guides; read them as needed and read matching templates whenever creating, editing, or reviewing specs. Follow the shared required-structure contract; match the template format exactly and add no unsolicited prose, fields, or headings. Ask before replacing manual or uncertain-origin structural edits unless migration is already authorized. All resource paths are relative to this skill.
 
 Read the project map, existing overview, relevant detailed specs, Open Questions, and delivery progress. Determine whether the request changes intended requirements, assesses implementation alignment, or both; ask only when ambiguity affects the result. If specs are absent, follow shared creation or adoption guidance according to user intent, without requiring sibling skills.
 

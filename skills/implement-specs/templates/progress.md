@@ -2,6 +2,8 @@
 
 Tracks delivery against the agreed specs. Requirements remain in the four core specs; this file records implementation state, evidence, and the user's selected work.
 
+<!-- All four sections and the item field labels are required. Keep stable IDs and selected work. Extra evidence belongs under its owning field or item. -->
+
 ## Work Item Index
 
 | Status | ID | Work item |
@@ -18,7 +20,7 @@ leave it empty until actual items exist. -->
 
 ## Current Focus
 
-- Selected item: None selected.
+- Selected scope: None selected.
 - Next agreed items: None selected. Other items remain unscheduled.
 
 ## Delivery Items
@@ -35,7 +37,7 @@ Repeat this structure outside the comment for actual items:
 - Specs: Links to applicable requirements across behavior, data, interface, and engineering.
 - Dependencies: Item IDs, or None.
 - Completed: Evidence-backed implementation, or None verified.
-- Remaining / blocker: Unfinished work; for blockers, include the reason and unblock condition.
+- Remaining: Unfinished work; for blockers, include the reason and unblock condition here.
 - Verification: Relevant code and checks, their results and limitations; None yet if unverified.
 - Next step: Concrete action to resume this item when selected.
 

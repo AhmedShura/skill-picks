@@ -4,6 +4,10 @@ This file defines what the application can do, every source that can initiate ea
 
 <!-- Resolve placeholders and material Open Questions before implementing dependent work. -->
 
+## Capabilities
+
+<!-- Preserve the capability YAML fields. Named subsections may group related capabilities. -->
+
 ```yaml
 # Repeat for each capability; use a stable verb-object name.
 - capability: Capability Name
@@ -15,6 +19,12 @@ This file defines what the application can do, every source that can initiate ea
   effects:
     - An externally observable outcome
 ```
+
+## Shared Rules
+
+<!-- Required section. Name affected capabilities for each cross-capability business rule. Use None when there are no shared rules. Reference data/interface/engineering owners instead of duplicating their requirements. -->
+
+- [affected capabilities and shared business rule, or None]
 
 ## Open Questions
 

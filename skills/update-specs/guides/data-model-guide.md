@@ -22,11 +22,15 @@ State storage-wide constraints declaratively: availability, consistency, backup,
 
 Every storage system uses a `Schema` section recording its format, version, and structures. Name a precise format such as DBML, SQL DDL, JSON Schema, Protobuf, Avro, structured Markdown, or a provider-native contract. Use an explicit version or `Unversioned` when intentional.
 
-The optional `schemas/` directory holds separate schema definitions in DBML, SQL DDL, JSON Schema, Protobuf, Avro, or another appropriate format. Link each file from the relevant storage's Format entry or shared value schema. Preserve existing authoritative contracts at their current locations and reference them rather than copying them into `schemas/`. Create the directory only when adding a real schema file; do not add placeholders.
+Create readable schema files for application-owned structured data under `schemas/` beside the data model (normally `specs/schemas/`), including when SQL, ORM models, Zod validators, or types already exist in application code. Link each file from the relevant storage's Format entry or shared value schema. Code links identify evidence and enforcement; they do not replace schema definitions in the specs. Reuse existing spec-owned schema files rather than creating duplicates. Create the directory only when adding a real schema file; do not add placeholders or invent storage for stateless products or blank-template requests.
 
-For non-relational storage, keep concise shapes inline in the data model. Use linked files for reusable definitions or contracts maintained separately, such as `schemas/event.schema.json` or `schemas/message.proto`.
+For relational databases, use one DBML file per independently managed database, for example `schemas/application.dbml`. Preserve another schema format when explicitly required by the user or an established specification contract. Do not embed DBML or SQL in the Markdown document. The schema file owns tables, columns, enums, indexes, and references; the data model owns purpose, ownership, lifecycle, enforcement, compatibility, and constraints the schema syntax cannot express.
 
-For relational databases, prefer DBML with one file per independently managed database under `schemas/`. Link it from the storage's Format entry, for example `schemas/application.dbml`. Do not embed DBML or SQL in the Markdown document. The schema file owns tables, columns, enums, indexes, and references; the data model owns purpose, ownership, lifecycle, local invariants, enforcement, and compatibility notes. Preserve an established authoritative schema contract and make its relationship to any documentation explicit.
+For non-relational structures, use an appropriate separate schema format: JSON Schema for nested JSON documents, Protobuf or Avro for corresponding contracts, or structured Markdown field tables when no suitable machine-readable format fits. Define fields, nesting, types, requiredness, defaults, variants, and expressible constraints. A relational JSON column also needs its payload schema; do not flatten nested data into fictional tables or stop at a generic JSON/text field. Keep semantic explanations in the data model rather than repeating field definitions.
+
+Distinguish specification ownership from runtime enforcement. Intent-led creation records settled intended structures; adoption derives observed structures from implementation evidence and flags contradictions or unknowns. Leave executable schemas and migrations in place. Record their relationship to spec schemas and how consistency is checked (generation, tests, or an explicit comparison); do not claim automatic synchronization without a mechanism. Record unsupported constraints and unresolved differences in the owning spec rather than silently discarding them. Spec authoring does not authorize changing runtime schemas or migrating data.
+
+External providers' full schemas remain provider-owned; reference their contracts and define only the application-owned stored or derived subset. For targeted updates, create or reconcile schema files for affected data scope without migrating unrelated documentation. An implementation comparison reports missing spec schemas as coverage gaps; it does not infer new intended requirements from code.
 
 For other technologies, document each independently addressed unit: collection, key, document, object, file, index, stream, or provider resource. Record:
 
@@ -39,7 +43,7 @@ For other technologies, document each independently addressed unit: collection, 
 
 For any linked schema, reference its definitions instead of repeating their shape, constraints, or indexes in Markdown. For relational structures, omit physical Shape and schema-owned Access paths entries. Keep semantic, lifecycle, and enforcement notes in the data model, along with rules the schema does not express.
 
-Use `Value Schemas` only when multiple structures share a separately defined shape. Choose a precise schema syntax, define the shape inline or link its authoritative file, and reference it from each consumer rather than duplicating it.
+Use `Value Schemas` only when multiple structures share a separately defined shape. Choose a precise schema syntax, define the shape in a spec-owned schema file, and reference it from each consumer rather than duplicating it.
 
 ## State cross-structure invariants
 
@@ -47,6 +51,6 @@ Record rules spanning records, entities, structures, or storage systems that mus
 
 Distinguish storage-enforced constraints from rules enforced at application or integration boundaries. An unenforced expectation must not be presented as an enforced invariant.
 
-## Review before marking ready
+## Review coverage
 
-Check authority and ownership for every stored unit, the enforcement of each invariant, lifecycle outcomes, and schema links. Ensure the same schema definition is not maintained in two places. Record unresolved choices or missing coverage using the [shared open-question rules](spec-writing-guide.md#manage-unresolved-decisions).
+Check authority and ownership for every stored unit, the enforcement of each invariant, lifecycle outcomes, and schema links. Check that application-owned structures have real spec schema files with concrete definitions, including nested payloads, and can be understood without opening implementation code. Keep one owner within the specs for each definition and verify or explicitly report the consistency limits between spec schemas and runtime enforcement. Record unresolved choices or missing coverage using the [shared open-question rules](spec-writing-guide.md#manage-unresolved-decisions).

@@ -20,7 +20,7 @@ Use coarse delivery items for features, feature slices, or shared infrastructure
 
 Assign stable IDs such as P01 and retain them across sessions and title changes. When splitting an item, retain its ID as the parent, assign new IDs to the slices, and record their relationship. The parent is Done only when all its scope, including all slices, is verified. Preserve references and dependencies; do not silently drop unscheduled scope or reset user-selected ordering on reruns.
 
-Current Focus records the user-selected item and agreed next items. Leave it unselected when no delivery choice exists. Inventory order and dependencies are not permission to implement everything; new user instructions may change the focus. Record dependencies by item ID without inventing a product roadmap.
+Current Focus uses the template labels Selected scope and Next agreed items. Delivery items use Remaining for unfinished work and blockers. Current Focus records the user-selected item and agreed next items. Leave it unselected when no delivery choice exists. Inventory order and dependencies are not permission to implement everything; new user instructions may change the focus. Record dependencies by item ID without inventing a product roadmap.
 
 ## Select and complete implementation scope
 

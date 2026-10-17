@@ -47,6 +47,19 @@ class BundleTests(unittest.TestCase):
         shipped = {path.parent.name for path in (ROOT / 'skills').glob('*/SKILL.md')}
         self.assertEqual(set(bundles.SKILLS), shipped)
 
+    def test_spec_templates_have_consistent_heading_hierarchy(self):
+        for path in (ROOT / 'templates').glob('*.md'):
+            if path.name == 'AGENTS.md':
+                continue
+            with self.subTest(template=path.name):
+                text = re.sub(r'<!--.*?-->', '', path.read_text(), flags=re.S)
+                text = re.sub(r'```.*?```', '', text, flags=re.S)
+                levels = [len(mark) for mark in re.findall(r'^(#{1,6}) ', text, re.M)]
+                self.assertEqual(levels.count(1), 1)
+                self.assertEqual(levels[0], 1)
+                for previous, current in zip(levels, levels[1:]):
+                    self.assertLessEqual(current, previous + 1)
+
     def test_missing_and_changed_licenses_are_detected_and_repaired(self):
         bundles.bundle(self.root)
         missing = self.root / 'skills' / bundles.SKILLS[0] / 'LICENSE'

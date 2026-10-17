@@ -2,6 +2,8 @@
 
 [Describe what the application does and its purpose in two or three sentences.]
 
+<!-- Users and Scope are required; preserve their names and order. Only Open Questions is optional. -->
+
 ## Users
 
 [Describe who the application serves and their main needs.]

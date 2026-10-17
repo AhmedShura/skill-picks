@@ -96,14 +96,16 @@ specs/
   engineering.md
   interface.md
   progress.md
-  schemas/              # Optional: when separate schema files are needed
+  schemas/              # Schema definitions for application-owned structured data
 ```
 
 **Agent routing.** The skills create or merge a specification map into the root `AGENTS.md`, preserving existing project instructions. See the [agent-instructions template](templates/AGENTS.md) for the specification map and working rules.
 
-**Optional schemas.** Link separate schema files when needed, or reference existing authoritative contracts in place. Keep each fact in one authoritative place: schemas own their structures and constraints, while the data model explains meaning and lifecycle. See the [schema ownership guidance](guides/data-model-guide.md#keep-schema-ownership-unambiguous).
+**Schemas.** Create readable definitions under `specs/schemas/` for application-owned structured data, including when executable schemas already exist. Use DBML for relational databases and an appropriate format for nested or non-relational data. Spec schemas own documented structures and constraints; the data model explains meaning, lifecycle, runtime enforcement, and consistency checks. Code links do not replace these definitions. Stateless products and blank-template requests need no invented schema files. See the [schema ownership guidance](guides/data-model-guide.md#keep-schema-ownership-unambiguous).
 
 **Application context.** Read `overview.md` first. It starts with a short purpose paragraph, followed by Users and Scope; include Open Questions only while questions remain. It has no Draft/Ready status. Detailed requirements stay in their owning specs. Existing projects do not need an automatic migration just because an overview is absent.
+
+**Required template structure.** Skill-created specs must match the maintained template headings, hierarchy, order, fields, and formats exactly. Fill placeholders concisely; do not add unsolicited prose, fields, or sections. Use only template-defined repetitions and variants, including one color-table column per theme. Put necessary detail in the owning field; ask before introducing a structural extension or replacing manually customized/uncertain-origin structure unless already authorized. Correct known skill-generated drift within the current scope. Structural conformance, requirement completeness, and implementation verification remain separate checks.
 
 **Unresolved decisions.** Specs have no document-level status. The four detailed specs record unresolved questions and coverage gaps in `Open Questions`; the overview uses optional `Open Questions`. Settled requirements can guide work while unrelated questions remain open. Resolve material gaps before dependent implementation.
 
@@ -119,7 +121,7 @@ If you prefer to write the documents yourself, the templates and guides work wit
 
 1. Copy `overview.md`, the four detailed spec templates, and `progress.md` from [`templates/`](templates/) into `specs/`, preserving existing specifications.
 2. Create a root `AGENTS.md` from the [agent-instructions template](templates/AGENTS.md), or merge its map and working rules into your existing file.
-3. Fill in settled decisions using the [spec-writing guide](guides/spec-writing-guide.md). Record unresolved questions in the owning spec's Open Questions section. Link optional schemas only where needed.
+3. Fill in settled decisions using the [spec-writing guide](guides/spec-writing-guide.md). Record unresolved questions in the owning spec's Open Questions section. Create and link schema definitions for application-owned structured data under `specs/schemas/`.
 4. Map agreed scope into `progress.md` using the [progress guide](guides/progress-guide.md), then review consistency, coverage, and unresolved decisions. Keep specs, progress, code, and tests synchronized as you implement.
 
 ## Contributing

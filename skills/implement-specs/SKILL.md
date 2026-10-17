@@ -7,7 +7,7 @@ description: Implement or resume selected work from established Spec-Driven AI s
 
 ## Load context and select work
 
-Read project instructions, the specification map, the existing overview for product context and boundaries, existing progress, and the [progress guide](guides/progress-guide.md). Follow that guide's scope selection, dependency, status, evidence, and stopping rules. Read relevant project specs and linked schemas across behavior, data, interface, and engineering; load writing guides and templates only when needed.
+Read project instructions, the specification map, the existing overview for product context and boundaries, existing progress, and the [progress guide](guides/progress-guide.md). Follow that guide's scope selection, dependency, status, evidence, and stopping rules. Read relevant project specs and linked schemas across behavior, data, interface, and engineering; read the matching templates when editing or reviewing specs, and follow the shared required-structure contract. Match the template format exactly and add no unsolicited prose, fields, or headings. Ask before replacing manual or uncertain-origin structural edits unless migration is already authorized.
 
 Resources are relative to this skill; no sibling skill is required. Preserve compatible project paths and user edits. Edit the project, not installed resources; respect planning and read-only restrictions.
 
