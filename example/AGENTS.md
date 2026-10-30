@@ -1,28 +1,23 @@
 # Agent Instructions
 
-The specification files in this directory are the source of truth for this example.
+The specifications in this directory record agreed requirements for this example.
 
 ## Specification Map
 
-- `/overview.md` introduces the application, its purpose, users, and product scope. Read it first for context when present; it has no readiness status, and unresolved product context belongs in its optional Open Questions section.
-- `/engineering.md` defines the technology stack, architecture, dependency boundaries, engineering rules, testing requirements, deployment approach, and unresolved technical decisions.
-- `/data-model.md` defines storage systems, data structures, fields, relationships, ownership, lifecycle rules, and invariants.
-- `/schemas/*.dbml` defines the physical relational schema for each independently managed database referenced by `/data-model.md`.
-- `/behavior.md` defines capabilities, their initiating sources, requirements, business rules, and externally observable effects.
-- `/interface.md` defines the design system, layouts, screens, components, UI states, interactions, accessibility requirements, and user-facing copy.
-
-## Delivery Tracking
-
-- `/progress.md` records coverage, current focus, delivery status, remaining work, and verification evidence. Requirements remain in the core specifications.
-- Before resuming implementation, read progress and relevant specs, then verify the recorded state against code and tests. Implement only the user-authorized scope; unscheduled items are an inventory, not permission to proceed.
-- Update progress alongside implementation and tests. Mark Done only when the full item scope and required checks are complete; record remaining work, blockers, and the next concrete step before stopping.
-- Reconcile progress when specs change. Reassess affected completed items as Needs review, preserve stable IDs and user choices, and keep uninspected or unmapped scope explicit.
+- `/overview.md` — Purpose, users, and scope.
+- `/engineering.md` — Stack, architecture, testing, and operations.
+- `/data-model.md` — Data meaning, ownership, lifecycle, and invariants.
+- `/schemas/*.dbml` — Relational database structures and constraints.
+- `/behavior.md` — Capabilities, business rules, and observable outcomes.
+- `/interface.md` — Design, interactions, states, accessibility, and copy.
 
 ## Working With the Specifications
 
-- Before making a change, read every specification relevant to that change. Cross-cutting changes may require the overview and all four detailed specs. A missing overview in an older project does not block unrelated work or require automatic migration.
-- Follow references between specifications instead of duplicating their rules. Resolve conflicts between overview scope and detailed requirements before dependent work; placeholders and Open Questions are not requirements.
-- Do not invent technologies, data structures, business rules, or interface behavior.
-- Treat intended requirements as the comparison target for existing code. Preserve verified matches and record implementation gaps in progress; do not rewrite requirements merely to match code. An existing feature omitted from specs needs a scope decision before removal.
-- If required information is missing or conflicting, identify the gap and update the appropriate specification before or with the implementation.
-- Keep specifications, implementation, and tests synchronized in the same change.
+1. Use the specification map to read only the sections relevant to the task. Reuse context already read unless it has changed.
+2. Follow agreed requirements; use engineering judgment for implementation details.
+3. If a request conflicts with a spec, explain the difference, suggest a suitable existing option when helpful, and ask before changing it. If the user already explicitly approved replacing that decision, proceed without asking again. Never substitute an alternative silently.
+4. Resolve missing decisions before dependent work; continue independent work.
+5. Update specs when requirements change, alongside code and relevant tests.
+6. Leave specs unchanged for fixes and refactors that preserve requirements.
+7. When asked only to edit specs or review alignment, do not change application code.
+8. Report implementation gaps and verification limits in chat. Save unresolved requirement questions in the relevant spec.

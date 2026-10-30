@@ -2,7 +2,7 @@
 
 Behavior owns what the application can do: initiating sources, requirements for success, business rules, and externally observable effects. Technical mechanisms belong in engineering, data invariants in the data model, and presentation or failure messages in the interface or API contract.
 
-Use the [behavior template](../templates/behavior.md) for one repeatable YAML capability and the [shared writing guide](spec-writing-guide.md) for drafting and unresolved decisions.
+Use the [behavior template](../templates/behavior.md) for one repeatable YAML capability and the [shared writing guide](spec-writing-guide.md) for drafting and unresolved decisions. Apply template formatting to new documents and authorized structural alignment; preserve existing structure during targeted updates and resumed drafts, following the [shared structure rules](spec-writing-guide.md#follow-the-template-structure).
 
 Place capability YAML under the required Capabilities section. Use Shared Rules for cross-capability business rules, naming affected capabilities; use `None` when absent. Keep data invariants, presentation, and technical mechanisms in their owning specs.
 

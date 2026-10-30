@@ -1,6 +1,6 @@
 # Overview guide
 
-Use the [overview template](../templates/overview.md) to introduce the application before readers consult its detailed specs. The overview owns product purpose, intended users, and product scope.
+Use the [overview template](../templates/overview.md) to introduce the application before readers consult its detailed specs. The overview owns product purpose, intended users, and product scope. Apply template formatting to new documents and authorized structural alignment; preserve existing structure during targeted updates and resumed drafts, following the [shared structure rules](spec-writing-guide.md#follow-the-template-structure).
 
 ## Keep it short
 
@@ -16,6 +16,6 @@ For creation, save user intent progressively. For adoption, use established docu
 
 ## Maintain consistency
 
-When purpose, users, or scope changes, review affected detailed specs and delivery coverage together. The overview sets product boundaries; the four detailed specs own implementable requirements. A conflict requires resolution rather than silently overriding either document. Progress should reflect deliverable requirements and expose unmapped scope, not turn introductory prose into tasks.
+When purpose, users, or scope changes, review affected detailed specs and requirement coverage together. The overview sets product boundaries; the four detailed specs own implementable requirements. A conflict requires resolution rather than silently overriding either document. Report missing detailed requirements without turning introductory prose into a task inventory.
 
 Include an overview for new spec sets and explicit blank-template requests. Preserve compatible existing locations and documentation ownership. For older projects, a missing overview alone does not block unrelated work or require automatic migration; add it when requested or when overview authoring is part of the agreed work.

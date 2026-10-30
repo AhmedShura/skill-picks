@@ -2,7 +2,7 @@
 
 The interface owns what users see and how they interact: design tokens, layouts, screens, states, components, responsive behavior, accessibility, and copy. Reference stored data from the data model and business capabilities by their exact names from behavior.
 
-Use the [interface template](../templates/interface.md) for structure and the [shared writing guide](spec-writing-guide.md) for drafting and unresolved decisions. Explicitly identify inapplicable areas for products without a visual UI.
+Use the [interface template](../templates/interface.md) for structure and the [shared writing guide](spec-writing-guide.md) for drafting and unresolved decisions. Explicitly identify inapplicable areas for products without a visual UI. Apply template formatting to new documents and authorized structural alignment; preserve existing structure during targeted updates and resumed drafts, following the [shared structure rules](spec-writing-guide.md#follow-the-template-structure).
 
 ## Settle visual direction
 

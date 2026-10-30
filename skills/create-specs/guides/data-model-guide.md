@@ -2,7 +2,7 @@
 
 The data model owns stored-data meaning, ownership, lifecycle, relationships, and invariants. Supporting schemas own separately defined structures and constraints; physical relational structures live in these files. Ordered workflows belong in behavior, and implementation boundaries belong in engineering.
 
-Use the [data-model template](../templates/data-model.md) for structure and the [shared writing guide](spec-writing-guide.md) for drafting and unresolved decisions.
+Use the [data-model template](../templates/data-model.md) for structure and the [shared writing guide](spec-writing-guide.md) for drafting and unresolved decisions. Apply template formatting to new documents and authorized structural alignment; preserve existing structure during targeted updates and resumed drafts, following the [shared structure rules](spec-writing-guide.md#follow-the-template-structure).
 
 ## Separate global rules from storage details
 
