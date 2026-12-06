@@ -18,4 +18,4 @@ For creation, save user intent progressively. For adoption, use established docu
 
 When purpose, users, or scope changes, review affected detailed specs and requirement coverage together. The overview sets product boundaries; the four detailed specs own implementable requirements. A conflict requires resolution rather than silently overriding either document. Report missing detailed requirements without turning introductory prose into a task inventory.
 
-Include an overview for new spec sets and explicit blank-template requests. Preserve compatible existing locations and documentation ownership. For older projects, a missing overview alone does not block unrelated work or require automatic migration; add it when requested or when overview authoring is part of the agreed work.
+Add an overview when documenting purpose, users, or scope and when the user asks for the full blank template set. Preserve compatible existing locations and documentation ownership. Proceed with focused spec work when an overview is outside its scope.

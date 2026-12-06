@@ -1,14 +1,14 @@
 # Spec-writing guide
 
-Shared instructions for creating, adopting, and updating specs. Read subject guides as needed. Templates define canonical structure for new documents and explicitly requested structural alignment; structural reviews use them as comparison targets. Targeted edits and resumed drafts preserve existing structure. Each skill includes its own resources and needs neither another skill nor the repository's full application example.
+Shared instructions for creating, adopting, and updating specs. Read subject guides as needed. Templates define canonical structure for new documents and explicitly requested structural alignment. Structural reviews use them as comparison targets. Targeted edits and resumed drafts preserve existing structure. The `specs` skill bundles the guides and templates.
 
-Specification-authoring work covers specs, associated schemas, and project instructions. The skills support requirements-only work and alignment reviews; ordinary coding follows project instructions without a required skill invocation or separate spec-update step. Implement only when the user requests implementation; a specification-authoring or review request alone does not authorize application changes, migrations, commits, or publication. Edit project output, not installed resources. Follow planning and read-only restrictions; draft in conversation when writes are unavailable.
+Specification-authoring work covers specs, associated schemas, and project instructions. Use a direct request or the `specs` skill to edit requirements or review alignment. Ordinary coding follows the project instructions. Application changes, migrations, commits, and publication each need corresponding authorization. Edit project output, not installed resources. Follow planning and read-only restrictions and draft in conversation when writes are unavailable.
 
 ## Establish context
 
 Read project instructions and use the specification map to locate sections relevant to the task. Follow references only as needed to understand applicable requirements; reuse context already read unless it has changed. Check for changes before relying on previously read content when freshness is uncertain. Identify the project root, requested application or domain, specification owners and locations, and existing user edits. Default to `specs/` and a root `AGENTS.md` for new projects; preserve compatible existing layouts.
 
-Consult an existing overview when purpose, users, or scope are relevant or needed for context; do not reread it automatically for every edit. New spec sets include `overview.md` alongside the four detailed specs; use the [overview guide](overview-guide.md) for its structure and ownership. A missing overview in an older project does not block unrelated work or require automatic migration.
+Consult an existing overview when purpose, users, or scope are relevant or needed for context. Add `overview.md` when documenting that product context, following the [overview guide](overview-guide.md). Create detailed specs as decisions or supported findings call for them. Use the full blank set when the user asks for a scaffold.
 
 Resume drafts and preserve settled requirements outside the requested change. Do not reset documents to templates. If another documentation system owns requirements, agree how to reference it or transfer ownership before creating a competing source.
 
@@ -32,7 +32,7 @@ Check canonical conformance for new documents and explicitly requested structura
 | The user wants to document what existing code already does | Adopt specs from implementation evidence, checking defects and uncertain intent |
 | Established specs need changed requirements or an implementation comparison | Revise requirements without implementation, or report alignment findings; preserve requirements when code needs fixing |
 
-Each workflow creates or maintains its own documents; adoption needs no preliminary template-creation step. Resume unfinished creation or adoption using its original source of requirements. Preserve established decisions when handling targeted changes. Ask which source the user wants only when the request leaves that ambiguous; code presence alone does not select adoption. Dedicated skills are convenient entry points, not a required installation or invocation sequence.
+Each workflow writes to the same project files. Resume unfinished work using its original source of requirements. Preserve established decisions during targeted changes. Ask which source the user wants only when the request leaves it ambiguous and the answer affects the result. An explicit request to describe current behavior selects implementation evidence, even if specs already exist. Preserve any conflicting agreed requirements and report the difference.
 
 ## Ask and save decisions
 
@@ -75,11 +75,13 @@ The overview, four detailed specifications, and supporting schemas divide owners
 
 Keep each fact in one authoritative place; follow references to other specs, API contracts, and architectural decisions. Preserve exact capability names across specs. Create spec-owned schema files for application-owned structured data following the [data model guide](data-model-guide.md#keep-schema-ownership-unambiguous), even when executable contracts already exist. Link implementation evidence and enforcement separately; do not substitute code references for the schema or create empty schema directories or placeholder files. Guide examples are illustrations, not product defaults.
 
+Verification guides and PStack feature maps can link to the relevant behavior and interface requirements. They record how to exercise the real application and what evidence to capture. A failing check may reveal an implementation deviation or a stale verification recipe. Compare both with the agreed specs before deciding what to change.
+
 ## Support ordinary coding
 
 The root [agent-instructions template](../templates/AGENTS.md#working-with-the-specifications) defines the everyday coding rules. Merge these rules into the target project's root `AGENTS.md` so they apply without invoking a skill. Use the specification map to read only task-relevant sections, reuse unchanged context, and proceed with compatible requests. Resolve missing product decisions and architectural constraints; use engineering judgment for implementation details that fit agreed requirements. Update specs when agreed behavior, constraints, schemas, or design decisions change, synchronizing approved changes with implementation in the same task without prescribing an editing order. Leave specs unchanged for fixes and refactors that preserve requirements.
 
-For a conflict with a settled decision, cite the requirement and explain the difference before asking whether to retain or replace it. Suggest a suitable existing option when useful; do not silently substitute it. Explicit informed authorization already supplied by the user is sufficient. After confirmation, honor the decision without repeated objections. Material unresolved requirements block only dependent work.
+For a conflict with a settled decision, cite the requirement and explain the difference before asking whether to retain or replace it. A direct request to revise a specified requirement authorizes the requested documentation edit. Suggest a suitable existing option when useful. Explicit informed authorization already supplied by the user is sufficient. Material unresolved requirements block only dependent work.
 
 For example: “The interface spec uses 16px for body text. You requested 17px; 16px is the closest existing size. Keep 16px, or update the spec and implementation to 17px?” A request saying “I know the spec says 16px; change it and the code to 17px” needs no reconfirmation.
 

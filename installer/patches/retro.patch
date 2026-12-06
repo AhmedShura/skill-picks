@@ -1,0 +1,12 @@
+diff --git a/SKILL.md b/SKILL.md
+--- a/SKILL.md
++++ b/SKILL.md
+@@ -8,7 +8,7 @@
+ 
+ ## Steps
+ 
+-1. Call the Skill tool with `writing-for-agents` for the style guide to steering files.
++1. Load `writing-for-agents` for guidance on steering files. If the host has no skill tool, read its installed `SKILL.md` from the same skills directory.
+ 
+ 2. Read the primary sources for the session the user specifies. This may mean searching through session logs on this machine. If the user doesn't specify a session, default to the current one.
+ 

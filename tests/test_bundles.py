@@ -43,9 +43,18 @@ class BundleTests(unittest.TestCase):
     def test_repository_bundles_are_current(self):
         self.assertEqual(bundles.bundle(ROOT, check=True), [])
 
-    def test_all_shipped_skills_are_registered(self):
+    def test_shipped_skill_inventory_and_resources(self):
+        expected = {'specs'}
         shipped = {path.parent.name for path in (ROOT / 'skills').glob('*/SKILL.md')}
-        self.assertEqual(set(bundles.SKILLS), shipped)
+        self.assertEqual(expected, shipped)
+        for name in sorted(shipped):
+            skill = ROOT / 'skills' / name
+            with self.subTest(skill=name):
+                self.assertTrue((skill / 'LICENSE').is_file())
+                metadata = (skill / 'SKILL.md').read_text().split('---', 2)[1]
+                self.assertIn(f'\nname: {name}\n', metadata)
+                for document in skill.rglob('*.md'):
+                    self.assert_local_links(document, skill)
 
     def test_spec_templates_have_consistent_heading_hierarchy(self):
         for path in (ROOT / 'templates').glob('*.md'):
@@ -62,20 +71,22 @@ class BundleTests(unittest.TestCase):
 
     def test_missing_and_changed_licenses_are_detected_and_repaired(self):
         bundles.bundle(self.root)
-        missing = self.root / 'skills' / bundles.SKILLS[0] / 'LICENSE'
-        changed = self.root / 'skills' / bundles.SKILLS[1] / 'LICENSE'
-        missing.unlink()
-        changed.write_text('Outdated license.\n')
-        differences = bundles.bundle(self.root, check=True)
-        self.assertIn(str(missing.relative_to(self.root)), differences)
-        self.assertIn(str(changed.relative_to(self.root)), differences)
-        self.assertFalse(missing.exists())
-        self.assertEqual(changed.read_text(), 'Outdated license.\n')
-        bundles.bundle(self.root)
-        for name in bundles.SKILLS:
-            self.assertEqual((self.root / 'skills' / name / 'LICENSE').read_bytes(),
-                             (self.root / 'LICENSE').read_bytes())
-        self.assertEqual(bundles.bundle(self.root, check=True), [])
+        license_path = self.root / 'skills' / 'specs' / 'LICENSE'
+        for previous in (None, b'Outdated license.\n'):
+            with self.subTest(previous=previous):
+                if previous is None:
+                    license_path.unlink()
+                else:
+                    license_path.write_bytes(previous)
+                self.assertIn(str(license_path.relative_to(self.root)),
+                              bundles.bundle(self.root, check=True))
+                if previous is None:
+                    self.assertFalse(license_path.exists())
+                else:
+                    self.assertEqual(license_path.read_bytes(), previous)
+                bundles.bundle(self.root)
+                self.assertEqual(license_path.read_bytes(), (self.root / 'LICENSE').read_bytes())
+                self.assertEqual(bundles.bundle(self.root, check=True), [])
 
     def test_license_symlink_is_rejected_before_writing(self):
         target = self.root / 'skills' / bundles.SKILLS[-1] / 'LICENSE'
@@ -84,7 +95,7 @@ class BundleTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             bundles.bundle(self.root)
         self.assertEqual((self.root / 'LICENSE').read_bytes(), original)
-        self.assertFalse((self.root / 'skills' / bundles.SKILLS[0] / 'LICENSE').exists())
+        self.assertFalse((target.parent / 'guides').exists())
 
     def test_maintained_document_links_resolve(self):
         paths = [ROOT / 'README.md']
@@ -160,11 +171,13 @@ class BundleTests(unittest.TestCase):
         outside = self.root / "outside"
         outside.mkdir()
         (outside / 'sentinel').write_text('keep')
-        (self.root / 'skills' / bundles.SKILLS[-1] / 'guides').symlink_to(outside, target_is_directory=True)
+        skill = self.root / 'skills' / 'specs'
+        (skill / 'guides').symlink_to(outside, target_is_directory=True)
         with self.assertRaises(ValueError):
             bundles.bundle(self.root)
         self.assertEqual((outside / 'sentinel').read_text(), 'keep')
-        self.assertFalse((self.root / 'skills' / bundles.SKILLS[0] / 'guides').exists())
+        self.assertTrue((skill / 'guides').is_symlink())
+        self.assertFalse((skill / 'LICENSE').exists())
 
     def test_each_skill_is_self_contained_after_isolated_copy(self):
         bundles.bundle(self.root)
