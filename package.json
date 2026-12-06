@@ -16,7 +16,8 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "node --test tests/installer.test.mjs"
+    "test": "node --test tests/installer.test.mjs",
+    "update-pins": "node scripts/update-pins.mjs"
   },
   "dependencies": {
     "tar-stream": "3.1.7"

@@ -18,10 +18,11 @@ const reservedMarker = '.spec-driven-ai.json';
 const gitEnv = Object.fromEntries(Object.entries(process.env)
   .filter(([key]) => !key.startsWith('GIT_')));
 
-const patchPath = skill => join(packageRoot, 'installer', 'patches', `${skill.name}.patch`);
+const bundledPatches = join(packageRoot, 'installer', 'patches');
+const patchPath = (skill, directory = bundledPatches) => join(directory, `${skill.name}.patch`);
 
-async function applyPatch(skill, destination) {
-  const patch = patchPath(skill);
+async function applyPatch(skill, destination, patchDirectory) {
+  const patch = patchPath(skill, patchDirectory);
   try { await access(patch); } catch (error) {
     if (error.code === 'ENOENT') return;
     throw error;
@@ -69,7 +70,7 @@ async function readRegularFile(header, stream) {
   return Buffer.concat(chunks);
 }
 
-async function exportSource(source, skills, skillDirectory) {
+async function exportSource(source, skills, skillDirectory, patchDirectory) {
   const { default: tar } = await import('tar-stream');
   const targets = skills.map(skill => ({
     skill, destination: join(skillDirectory, skill.name), files: new Set(),
@@ -129,7 +130,7 @@ async function exportSource(source, skills, skillDirectory) {
   for (const { skill, destination, files } of targets) {
     if (!files.has('skill.md')) throw new Error(`Missing SKILL.md for ${skill.name} at its pinned revision.`);
     if (!files.has('license')) await writeFile(join(destination, 'LICENSE'), license, { flag: 'wx' });
-    await applyPatch(skill, destination);
+    await applyPatch(skill, destination, patchDirectory);
     if (skill.name !== skill.upstreamName) {
       const entrypoint = join(destination, 'SKILL.md');
       const original = await readFile(entrypoint, 'utf8');
@@ -140,7 +141,7 @@ async function exportSource(source, skills, skillDirectory) {
   }
 }
 
-export async function stageSkills(skills, staging, report) {
+export async function stageSkills(skills, staging, report, { patchDirectory } = {}) {
   const installed = new Map();
   const sources = new Map();
   const skillDirectory = join(staging, 'skills');
@@ -157,7 +158,7 @@ export async function stageSkills(skills, staging, report) {
   }
   const exports = await Promise.allSettled([...sources].map(([source, selection]) => {
     report(`Fetching ${source.name}…`);
-    return exportSource(source, selection, skillDirectory);
+    return exportSource(source, selection, skillDirectory, patchDirectory);
   }));
   const failure = exports.find(result => result.status === 'rejected');
   if (failure) throw failure.reason;

@@ -3,8 +3,10 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { appendFile, cp, mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { gzipSync } from 'node:zlib';
 import { test } from 'node:test';
+import tar from 'tar-stream';
 
 const repo = fileURLToPath(new URL('../', import.meta.url));
 const cli = join(repo, 'installer', 'cli.mjs');
@@ -79,4 +81,65 @@ test('a colliding unmanaged skill and a linked agent directory are preserved', a
   assert.equal(result.status, 1);
   assert.match(result.stderr, /use a regular directory/);
   assert.deepEqual(await readdir(path), ['SKILL.md']);
+});
+
+test('refreshing a pin validates patches before updating the catalog and links', async t => {
+  const root = await workspace(t);
+  for (const folder of ['installer', 'scripts']) {
+    await cp(join(repo, folder), join(root, folder), { recursive: true });
+  }
+  await symlink(join(repo, 'node_modules'), join(root, 'node_modules'), 'junction');
+  const snapshot = join(root, 'installer', 'upstream.json');
+  const originalSnapshot = await readFile(snapshot, 'utf8');
+  const { google } = JSON.parse(originalSnapshot);
+  const revision = 'a'.repeat(40);
+  const skill = google.skills[0];
+  const readmePath = join(root, 'README.md');
+  const sourceLink = `https://github.com/${google.repo}/tree/${google.revision}/${skill}`;
+  const originalReadme = `[Google at \`${google.revision.slice(0, 7)}\`](${sourceLink})\n`;
+  await writeFile(readmePath, originalReadme);
+  const patch = join(root, 'installer', 'patches', 'modern-web-guidance.patch');
+  await writeFile(patch, `diff --git a/NOTICE b/NOTICE\nnew file mode 100644\n--- /dev/null\n+++ b/NOTICE\n@@ -0,0 +1 @@\n+${sourceLink}\n`);
+
+  const mock = join(root, 'mock-github.mjs');
+  await writeFile(mock, `
+    import { readFile } from 'node:fs/promises';
+    globalThis.fetch = async input => {
+      const url = new URL(input);
+      if (url.hostname === 'codeload.github.com') return new Response(await readFile(new URL('./archive.tgz', import.meta.url)));
+      if (url.pathname.endsWith('/commits')) return Response.json([{ sha: '${revision}', commit: { tree: { sha: '${'b'.repeat(40)}' } } }]);
+      if (url.pathname.includes('/git/trees/')) return Response.json({ tree: [{ type: 'blob', path: '${skill}/SKILL.md' }], truncated: false });
+      throw new Error('Unexpected GitHub request: ' + url);
+    };
+  `);
+  const command = ['--import', pathToFileURL(mock).href, join(root, 'scripts', 'update-pins.mjs'), '--source', 'google'];
+
+  async function archive(existingNotice) {
+    const pack = tar.pack();
+    const prefix = `modern-web-guidance-${revision}`;
+    pack.entry({ name: `${prefix}/LICENSE` }, 'Test license\n');
+    pack.entry({ name: `${prefix}/${skill}/SKILL.md` }, '---\nname: modern-web-guidance\n---\n');
+    if (existingNotice) pack.entry({ name: `${prefix}/${skill}/NOTICE` }, 'Upstream notice\n');
+    pack.finalize();
+    const chunks = [];
+    for await (const chunk of pack) chunks.push(chunk);
+    await writeFile(join(root, 'archive.tgz'), gzipSync(Buffer.concat(chunks)));
+  }
+
+  await archive(true);
+  const conflict = spawnSync(process.execPath, command, { cwd: root, encoding: 'utf8' });
+  assert.equal(conflict.status, 1);
+  assert.match(conflict.stderr, /Compatibility patch for modern-web-guidance could not be applied/);
+  assert.equal(await readFile(snapshot, 'utf8'), originalSnapshot);
+  assert.equal(await readFile(readmePath, 'utf8'), originalReadme);
+
+  await archive(false);
+  const preview = execFileSync(process.execPath, [...command, '--dry-run'], { cwd: root, encoding: 'utf8' });
+  assert.match(preview, /No repository files changed/);
+  assert.equal(await readFile(snapshot, 'utf8'), originalSnapshot);
+  const applied = execFileSync(process.execPath, command, { cwd: root, encoding: 'utf8' });
+  assert.match(applied, /Updated installer\/upstream\.json, README\.md/);
+  assert.equal(JSON.parse(await readFile(snapshot, 'utf8')).google.revision, revision);
+  assert.ok((await readFile(readmePath, 'utf8')).includes(sourceLink.replace(google.revision, revision)));
+  assert.ok((await readFile(patch, 'utf8')).includes(sourceLink.replace(google.revision, revision)));
 });
