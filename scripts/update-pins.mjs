@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { parseDocument } from 'yaml';
 import { buildCatalog } from '../installer/catalog.mjs';
 import { stageSkills } from '../installer/sources.mjs';
 
@@ -59,6 +60,38 @@ function updateReferences(text, updates) {
       .replaceAll(`\`${before.revision.slice(0, 7)}\``, `\`${after.revision.slice(0, 7)}\``);
   }
   return text;
+}
+
+async function syncSkillTable(readme, catalog, staged) {
+  const startMarker = '<!-- skill-catalog:start -->';
+  const endMarker = '<!-- skill-catalog:end -->';
+  const start = readme.indexOf(startMarker);
+  const end = readme.indexOf(endMarker, start + startMarker.length);
+  if (start === -1 || end === -1) throw new Error('README.md is missing the skill catalog markers.');
+
+  const existingRows = readme.slice(start + startMarker.length, end);
+  const descriptions = new Map([...existingRows.matchAll(/^\| `([^`]+)` \| (?:Default|Optional) \| (.*?) \| [^|]* \|$/gm)]
+    .map(([, name, description]) => [name, description]));
+  const rows = ['| Skill | Selection | Description | Source |', '| --- | --- | --- | --- |'];
+  for (const name of new Set([...descriptions.keys(), ...catalog.keys()])) {
+    const skill = catalog.get(name);
+    if (!skill) continue;
+    let description = descriptions.get(name);
+    if (!description) {
+      const directory = staged.get(name);
+      if (!directory) throw new Error(`Missing README catalog description for ${name}.`);
+      const instructions = await readFile(join(directory, 'SKILL.md'), 'utf8');
+      const frontmatter = instructions.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/)?.[1];
+      const value = frontmatter && parseDocument(frontmatter).get('description');
+      if (typeof value !== 'string' || !value.trim()) throw new Error(`Missing upstream description for ${name}.`);
+      description = value.trim().replace(/\s+/g, ' ').split(/(?<=[.!?])\s/, 1)[0]
+        .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('|', '&#124;');
+    }
+    const selection = skill.tier === 'essential' ? 'Default' : 'Optional';
+    const source = skill.source?.name === 'PStack' ? 'Lauren Tan (PStack)' : skill.source?.name ?? 'Skill Picks';
+    rows.push(`| \`${name}\` | ${selection} | ${description} | ${source} |`);
+  }
+  return `${readme.slice(0, start)}${startMarker}\n${rows.join('\n')}\n${readme.slice(end)}`;
 }
 
 async function writeChanges(changes) {
@@ -145,11 +178,9 @@ async function main() {
       throw new Error(`README.md is missing the current source link for ${before.repo}.`);
     }
   }
-  const changes = [
-    { path: snapshotPath, before: previous, after: JSON.stringify(next, null, 2) + '\n' },
-    { path: 'README.md', before: readme, after: updateReferences(readme, updates) },
-  ];
-  const staging = await mkdtemp(join(tmpdir(), 'spec-driven-pins-'));
+  const readmeChange = { path: 'README.md', before: readme, after: updateReferences(readme, updates) };
+  const changes = [{ path: snapshotPath, before: previous, after: JSON.stringify(next, null, 2) + '\n' }, readmeChange];
+  const staging = await mkdtemp(join(tmpdir(), 'skill-picks-pins-'));
   try {
     const patchDirectory = join(staging, 'patches');
     await mkdir(patchDirectory);
@@ -160,7 +191,8 @@ async function main() {
       if (before !== after) changes.push({ path, before, after });
       await writeFile(join(patchDirectory, filename), after);
     }
-    await stageSkills(skills, staging, console.log, { patchDirectory });
+    const staged = await stageSkills(skills, staging, console.log, { patchDirectory });
+    readmeChange.after = await syncSkillTable(readmeChange.after, candidate, staged);
     if (values['dry-run']) console.log('Proposed revisions passed validation. No repository files changed.');
     else {
       await writeChanges(changes);

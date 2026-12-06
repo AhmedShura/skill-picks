@@ -7,9 +7,9 @@ import { agents, catalog, essentials } from './catalog.mjs';
 import { applyChanges, inspectAgent, planChanges } from './installation.mjs';
 import { pick } from './picker.mjs';
 
-const usage = `Spec-Driven AI
+const usage = `Skill Picks
 
-Usage: spec-driven-ai <install|update|uninstall> [options]
+Usage: skill-picks <install|update|uninstall> [options]
 
   install    Choose skills. Rerun to revise your selection and get updates.
   update     Refresh installed skills to the collection's pinned revisions.
@@ -69,7 +69,7 @@ async function main() {
       if (command === 'install' ? !skill : !installed.has(name)) {
         throw new Error(command === 'install'
           ? `Unknown selectable skill: ${name}.`
-          : `${name} is not installed by Spec-Driven AI for the selected agents.`);
+          : `${name} is not installed by Skill Picks for the selected agents.`);
       }
     }
   }
@@ -78,7 +78,7 @@ async function main() {
   if (replaceSelection) {
     const choices = [...catalog.values()].sort((a, b) => (a.tier !== 'essential') - (b.tier !== 'essential')).map(skill => ({
       value: skill.name,
-      label: `${skill.name} · ${skill.source?.name ?? 'Spec-Driven AI'} (${skill.tier === 'essential' ? 'Default' : 'Extra'})`,
+      label: `${skill.name} · ${skill.source?.name ?? 'Skill Picks'} (${skill.tier === 'essential' ? 'Default' : 'Extra'})`,
     }));
     for (const record of installed.values()) {
       if (!catalog.has(record.name) && !record.dependency) choices.push({ value: record.name, label: record.name });
@@ -90,7 +90,7 @@ async function main() {
   } else if (interactive && command === 'uninstall' && !names) {
     const choices = [...installed.values()].filter(record => !record.dependency)
       .map(record => ({ value: record.name, label: record.name }));
-    if (!choices.length) return console.log('No skills managed by Spec-Driven AI for the selected agents.');
+    if (!choices.length) return console.log('No skills managed by Skill Picks for the selected agents.');
     names = await pick('Which skills should be uninstalled?', choices, { multiple: true, searchable: true });
   }
   if (names === null) return console.log('Cancelled.');
@@ -117,6 +117,6 @@ async function main() {
 }
 
 main().catch(error => {
-  console.error(`Spec-Driven AI: ${error.message}`);
+  console.error(`Skill Picks: ${error.message}`);
   process.exitCode = 1;
 });

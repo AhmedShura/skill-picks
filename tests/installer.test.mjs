@@ -12,7 +12,7 @@ const repo = fileURLToPath(new URL('../', import.meta.url));
 const cli = join(repo, 'installer', 'cli.mjs');
 
 async function workspace(t) {
-  const directory = await mkdtemp(join(tmpdir(), 'spec-driven-test-'));
+  const directory = await mkdtemp(join(tmpdir(), 'skill-picks-test-'));
   t.after(() => rm(directory, { force: true, recursive: true }));
   return directory;
 }
@@ -96,7 +96,8 @@ test('refreshing a pin validates patches before updating the catalog and links',
   const skill = google.skills[0];
   const readmePath = join(root, 'README.md');
   const sourceLink = `https://github.com/${google.repo}/tree/${google.revision}/${skill}`;
-  const originalReadme = `[Google at \`${google.revision.slice(0, 7)}\`](${sourceLink})\n`;
+  const originalReadme = (await readFile(join(repo, 'README.md'), 'utf8'))
+    .replace(/^\| `modern-web-guidance` \|.*\n/m, '');
   await writeFile(readmePath, originalReadme);
   const patch = join(root, 'installer', 'patches', 'modern-web-guidance.patch');
   await writeFile(patch, `diff --git a/NOTICE b/NOTICE\nnew file mode 100644\n--- /dev/null\n+++ b/NOTICE\n@@ -0,0 +1 @@\n+${sourceLink}\n`);
@@ -118,7 +119,7 @@ test('refreshing a pin validates patches before updating the catalog and links',
     const pack = tar.pack();
     const prefix = `modern-web-guidance-${revision}`;
     pack.entry({ name: `${prefix}/LICENSE` }, 'Test license\n');
-    pack.entry({ name: `${prefix}/${skill}/SKILL.md` }, '---\nname: modern-web-guidance\n---\n');
+    pack.entry({ name: `${prefix}/${skill}/SKILL.md` }, '---\nname: modern-web-guidance\ndescription: >-\n  Find current guidance for web development.\n  Other details follow.\n---\n');
     if (existingNotice) pack.entry({ name: `${prefix}/${skill}/NOTICE` }, 'Upstream notice\n');
     pack.finalize();
     const chunks = [];
@@ -140,6 +141,8 @@ test('refreshing a pin validates patches before updating the catalog and links',
   const applied = execFileSync(process.execPath, command, { cwd: root, encoding: 'utf8' });
   assert.match(applied, /Updated installer\/upstream\.json, README\.md/);
   assert.equal(JSON.parse(await readFile(snapshot, 'utf8')).google.revision, revision);
-  assert.ok((await readFile(readmePath, 'utf8')).includes(sourceLink.replace(google.revision, revision)));
+  const refreshedReadme = await readFile(readmePath, 'utf8');
+  assert.ok(refreshedReadme.includes(sourceLink.replace(google.revision, revision)));
+  assert.ok(refreshedReadme.includes('| `modern-web-guidance` | Default | Find current guidance for web development. | Google Chrome |'));
   assert.ok((await readFile(patch, 'utf8')).includes(sourceLink.replace(google.revision, revision)));
 });

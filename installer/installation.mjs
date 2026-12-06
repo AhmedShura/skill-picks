@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { agents, catalog, essentials } from './catalog.mjs';
 import { releaseFor, stageSkills } from './sources.mjs';
 
-const marker = '.spec-driven-ai.json';
+const marker = '.skill-picks.json';
 const namePattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const digestPattern = /^[a-f0-9]{64}$/;
 
@@ -157,7 +157,7 @@ export async function planChanges(targets, command, names, replaceSelection) {
 
 export async function applyChanges(project, changes, report) {
   if (!changes.length) return;
-  const upstream = await mkdtemp(join(tmpdir(), 'spec-driven-ai-'));
+  const upstream = await mkdtemp(join(tmpdir(), 'skill-picks-'));
   try {
     const selected = new Map(changes.filter(change => change.skill).map(change => [change.name, change.skill]));
     const staged = await stageSkills(selected.values(), upstream, report);
@@ -168,7 +168,7 @@ export async function applyChanges(project, changes, report) {
       digests.set(name, digest);
     }
 
-    const transaction = join(project, '.spec-driven-ai-install');
+    const transaction = join(project, '.skill-picks-install');
     try {
       await mkdir(transaction, { mode: 0o700 });
     } catch (error) {

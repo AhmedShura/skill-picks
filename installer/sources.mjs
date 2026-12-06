@@ -12,7 +12,7 @@ const exec = promisify(execFile);
 const packageRoot = fileURLToPath(new URL('../', import.meta.url));
 const maxFileSize = 16 * 1024 * 1024;
 const maxArchiveSize = 256 * 1024 * 1024;
-const reservedMarker = '.spec-driven-ai.json';
+const reservedMarker = '.skill-picks.json';
 
 // Keep the caller's Git worktree and index out of patch application.
 const gitEnv = Object.fromEntries(Object.entries(process.env)
