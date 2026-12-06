@@ -2,6 +2,18 @@
 
 Pick and install curated skills for coding agents from Matt Pocock, Lauren Tan's PStack, and Google Chrome's Modern Web Guidance.
 
+## Contents
+
+- [Install](#install)
+- [Supported harnesses](#supported-harnesses)
+- [Default skills](#default-skills)
+- [Optional skills](#optional-skills)
+- [How installation works](#how-installation-works)
+- [Update or uninstall](#update-or-uninstall)
+- [Skill catalog](#skill-catalog)
+- [Maintainer checks](#maintainer-checks)
+- [License](#license)
+
 ## Install
 
 Run this from your project's directory with Node.js 22 or later and Git.
@@ -76,24 +88,6 @@ npx --allow-git=root github:AhmedShura/skill-picks uninstall
 Use `--agent codex`, `--agent claude`, or `--agent both` to choose where to apply changes. Use `--yes` to skip prompts. With `uninstall --yes`, pass `--skill <name>` for each skill to remove.
 
 The installer preserves locally edited skills and copies installed by other tools. If you installed the same skill with Vercel, remove that copy with Vercel before reinstalling here.
-
-<details>
-<summary>Maintainer checks</summary>
-
-Run `npm ci`, then `npm run update-pins` to refresh the upstream commits, README catalog, and source links. The command checks that the selected skills still exist and that local compatibility patches apply before saving. Add `-- --dry-run` to preview and validate the refresh, or `-- --source matt`, `-- --source pstack`, or `-- --source google` to refresh one source. Review the diff before committing.
-
-Preview local changes with `node installer/cli.mjs install --dry-run`. If you edit `guides/` or `templates/`, rebuild the `specs` bundle with Python 3.9 or later.
-
-```sh
-python3 scripts/bundle_skills.py
-python3 scripts/bundle_skills.py --check
-python3 -m unittest discover -s tests -v
-npm test
-```
-
-[Behavior scenarios](tests/SCENARIOS.md)
-
-</details>
 
 ## Skill catalog
 
@@ -208,6 +202,26 @@ Default skills start checked. Optional skills start unchecked, and the installer
 | `principle-guard-the-context-window` | Optional | Keep large outputs out of the main conversation and bring back summaries. | Lauren Tan (PStack) |
 | `principle-never-block-on-the-human` | Optional | Proceed with reversible work and surface the assumptions. | Lauren Tan (PStack) |
 <!-- skill-catalog:end -->
+
+</details>
+
+## Maintainer checks
+
+<details>
+<summary>Commands and tests</summary>
+
+Run `npm ci`, then `npm run update-pins` to refresh the upstream commits, README catalog, and source links. The command checks that the selected skills still exist and that local compatibility patches apply before saving. Add `-- --dry-run` to preview and validate the refresh, or `-- --source matt`, `-- --source pstack`, or `-- --source google` to refresh one source. Review the diff before committing.
+
+Preview local changes with `node installer/cli.mjs install --dry-run`. If you edit `guides/` or `templates/`, rebuild the `specs` bundle with Python 3.9 or later.
+
+```sh
+python3 scripts/bundle_skills.py
+python3 scripts/bundle_skills.py --check
+python3 -m unittest discover -s tests -v
+npm test
+```
+
+[Behavior scenarios](tests/SCENARIOS.md)
 
 </details>
 
