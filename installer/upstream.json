@@ -122,6 +122,12 @@
     "repo": "GoogleChrome/modern-web-guidance",
     "revision": "9eb7c2884b645e85d6da1731fcaa96f5146f01a6",
     "license": "LICENSE",
+    "attribution": [
+      "Modern Web Guidance by the Google Chrome team and contributors.",
+      "Documentation and guide content under guides/ are licensed under Creative Commons Attribution 4.0 International (CC BY 4.0).",
+      "https://creativecommons.org/licenses/by/4.0/",
+      "Parts of the documentation derive from MDN Web Docs by Mozilla and contributors (https://developer.mozilla.org/), and specifications from W3C (https://www.w3.org/), WHATWG (https://whatwg.org/), and IETF (https://www.ietf.org/)."
+    ],
     "root": "skills",
     "only": [
       "modern-web-guidance"

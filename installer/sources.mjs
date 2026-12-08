@@ -130,6 +130,11 @@ async function exportSource(source, skills, skillDirectory, patchDirectory) {
   for (const { skill, destination, files } of targets) {
     if (!files.has('skill.md')) throw new Error(`Missing SKILL.md for ${skill.name} at its pinned revision.`);
     if (!files.has('license')) await writeFile(join(destination, 'LICENSE'), license, { flag: 'wx' });
+    if (source.attribution && !files.has('attribution')) {
+      const upstream = `https://github.com/${source.repo}/tree/${source.revision}/${skill.path}`;
+      const attribution = [...source.attribution, '', upstream, ''].join('\n');
+      await writeFile(join(destination, 'ATTRIBUTION'), attribution, { flag: 'wx' });
+    }
     await applyPatch(skill, destination, patchDirectory);
     if (skill.name !== skill.upstreamName) {
       const entrypoint = join(destination, 'SKILL.md');

@@ -1,79 +1,129 @@
-import { stdin, stdout } from 'node:process';
-import { clearScreenDown, cursorTo, emitKeypressEvents, moveCursor } from 'node:readline';
+import { stdout } from 'node:process';
+import { styleText } from 'node:util';
 
-export function pick(title, choices, { initial = [], multiple = false, searchable = false } = {}) {
-  const selected = new Set(initial);
-  let active = Math.max(0, choices.findIndex(choice => selected.has(choice.value)));
-  let start = 0;
-  let lines = 0;
-  let query = '';
-  let visible = choices;
+function selectionMarkers(unicodeOr) {
+  return {
+    filled: styleText('green', unicodeOr('●', '(*)')),
+    hollow: unicodeOr('○', '( )'),
+  };
+}
 
-  function erase() {
-    if (lines) moveCursor(stdout, 0, -lines);
-    cursorTo(stdout, 0);
-    clearScreenDown(stdout);
-  }
+export async function pick(message, options, { initial = [], multiple = false } = {}) {
+  const clack = await import('@clack/prompts');
+  const selection = multiple
+    ? await pickWithCircles(message, options, initial, clack)
+    : await clack.select({ message, options, initialValue: initial[0] });
+  return clack.isCancel(selection) ? null : selection;
+}
 
-  function render() {
-    erase();
-    const size = Math.max(1, Math.min(12, (stdout.rows || 24) - (searchable ? 6 : 5)));
-    start = Math.max(0, Math.min(start, active), active - size + 1);
-    const rows = [title];
-    if (searchable) rows.push(`Filter: ${query || 'type a skill name or source'}`);
-    if (!visible.length) rows.push('  No matching skills');
-    for (const [index, choice] of visible.entries()) {
-      if (index < start || index >= start + size) continue;
-      const cursor = index === active ? '›' : ' ';
-      const check = multiple ? (selected.has(choice.value) ? '[x] ' : '[ ] ') : '';
-      rows.push(` ${cursor} ${check}${choice.label}`);
-    }
-    const guide = multiple ? '↑/↓ move · Space toggle · Enter continue' : '↑/↓ move · Enter continue';
-    rows.push(`${guide} · Esc cancel`);
-    if (visible.length > size) rows.push(`${active + 1} of ${visible.length}`);
-    const width = (stdout.columns || 80) - 1;
-    stdout.write(`${rows.map(row => row.slice(0, width)).join('\n')}\n`);
-    lines = rows.length;
-  }
+export async function pickSkills(message, options, { initial = [], requiredBy } = {}) {
+  const { AutocompletePrompt, wrapTextWithPrefix } = await import('@clack/core');
+  const { S_BAR, formatInstructionFooter, isCancel, limitOptions, symbol, unicodeOr } = await import('@clack/prompts');
+  const { filled, hollow } = selectionMarkers(unicodeOr);
 
-  return new Promise(resolve => {
-    const previousRawMode = stdin.isRaw;
-    function finish(value) {
-      stdin.off('keypress', onKey);
-      stdin.off('end', cancel);
-      stdout.off('resize', render);
-      stdin.setRawMode(previousRawMode);
-      stdin.pause();
-      erase();
-      resolve(value);
-    }
-    const cancel = () => finish(null);
-    function onKey(character, key) {
-      if (key.name === 'escape' || (key.ctrl && ['c', 'd'].includes(key.name))) return cancel();
-      if (key.name === 'return' || key.name === 'enter') {
-        return finish(multiple ? [...selected] : choices[active].value);
+  class SkillPrompt extends AutocompletePrompt {
+    toggleSelected(value) {
+      if (this.lockedBy?.(this.selectedValues).has(value)) {
+        this.blockedSelection = value;
+        return;
       }
-      if (searchable && (key.name === 'backspace' || (!key.ctrl && !key.meta && /^[a-z0-9-]$/i.test(character ?? '')))) {
-        query = key.name === 'backspace' ? query.slice(0, -1) : query + character.toLowerCase();
-        visible = choices.filter(choice => choice.label.toLowerCase().includes(query));
-        active = 0;
-        start = 0;
-      } else if (key.name === 'up' && visible.length) active = (active - 1 + visible.length) % visible.length;
-      else if (key.name === 'down' && visible.length) active = (active + 1) % visible.length;
-      else if (key.name === 'space' && multiple && visible.length) {
-        const { value } = visible[active];
-        if (selected.has(value)) selected.delete(value);
-        else selected.add(value);
-      } else return;
-      render();
+      this.blockedSelection = undefined;
+      super.toggleSelected(value);
     }
+  }
 
-    emitKeypressEvents(stdin);
-    stdin.setRawMode(true);
-    stdin.on('keypress', onKey);
-    stdin.once('end', cancel);
-    stdin.resume();
-    stdout.on('resize', render);
-    render();
+  const prompt = new SkillPrompt({
+    options,
+    initialValue: [...initial].reverse(),
+    multiple: true,
+    render() {
+      const active = this.state === 'initial' || this.state === 'active';
+      const selected = new Set(this.selectedValues);
+      const required = requiredBy?.(selected) ?? new Map();
+      const prefix = `${styleText(active ? 'cyan' : 'gray', S_BAR)}  `;
+      const lines = [styleText('gray', S_BAR), wrapTextWithPrefix(stdout, message, prefix, `${symbol(this.state)}  `)];
+
+      if (this.state === 'submit') {
+        const count = new Set([...selected, ...required.keys()]).size;
+        lines.push(`${prefix}${count} ${count === 1 ? 'skill' : 'skills'} selected`);
+      }
+      if (!active) return lines.join('\n');
+
+      const search = this.userInput
+        ? (this.isNavigating ? this.userInput : this.userInputWithCursor)
+        : styleText('dim', 'Type a skill name or source');
+      lines.push(wrapTextWithPrefix(stdout, `Search: ${search}`, prefix));
+      if (!this.filteredOptions.length) lines.push(`${prefix}No matching skills`);
+      if (this.blockedSelection === this.focusedValue && required.has(this.blockedSelection)) {
+        const parents = new Intl.ListFormat('en').format(required.get(this.blockedSelection));
+        const notice = `Unselect ${parents} to unlock ${this.blockedSelection}.`;
+        lines.push(wrapTextWithPrefix(stdout, styleText('yellow', notice), prefix));
+      }
+
+      const instructions = ['↑/↓ move', 'Tab toggle', 'Enter review', 'Esc cancel'];
+      if (required.size) instructions.push('Required skills are locked');
+      const footer = formatInstructionFooter(stdout, instructions, true);
+      const rows = limitOptions({
+        cursor: this.cursor,
+        options: this.filteredOptions,
+        columnPadding: 3,
+        rowPadding: lines.length + footer.length,
+        maxItems: 12,
+        style({ value, label, requires }, focused) {
+          const parents = required.get(value);
+          const direct = selected.has(value);
+          const marker = direct || parents ? filled : hollow;
+          const details = [];
+          if (requires?.length) details.push(`Includes ${requires.join(', ')}`);
+          if (parents) {
+            details.push(`Locked · Required by ${parents.join(', ')}`);
+            if (direct) details.push('Selected directly');
+          }
+          const suffix = details.length ? styleText('dim', ` · ${details.join(' · ')}`) : '';
+          return `${marker} ${focused ? label : styleText('dim', label)}${suffix}`;
+        },
+      });
+      return [...lines, ...rows.map(row => `${prefix}${row}`), ...footer].join('\n');
+    },
   });
+  // Clack applies the initial selections during construction.
+  prompt.lockedBy = requiredBy;
+  prompt.on('key', (_character, key) => {
+    if (key.name !== 'tab' && key.name !== 'space') prompt.blockedSelection = undefined;
+  });
+  const selection = await prompt.prompt();
+  return isCancel(selection) ? null : selection;
+}
+
+async function pickWithCircles(message, options, initialValues, clack) {
+  const { MultiSelectPrompt, wrapTextWithPrefix } = await import('@clack/core');
+  const { S_BAR, MULTISELECT_INSTRUCTIONS, formatInstructionFooter, symbol, unicodeOr } = clack;
+  const { filled, hollow } = selectionMarkers(unicodeOr);
+
+  return new MultiSelectPrompt({
+    options,
+    initialValues,
+    required: false,
+    render() {
+      const active = this.state === 'initial' || this.state === 'active';
+      const selected = this.value ?? [];
+      const prefix = `${styleText(active ? 'cyan' : 'gray', S_BAR)}  `;
+      const title = wrapTextWithPrefix(stdout, message, prefix, `${symbol(this.state)}  `);
+      const lines = [styleText('gray', S_BAR), title];
+
+      if (active) {
+        for (const [index, { value, label }] of options.entries()) {
+          const marker = selected.includes(value) ? filled : hollow;
+          const name = index === this.cursor ? label : styleText('dim', label);
+          lines.push(wrapTextWithPrefix(stdout, `${marker} ${name}`, `${prefix}  `, prefix));
+        }
+        lines.push(...formatInstructionFooter(stdout, MULTISELECT_INSTRUCTIONS, true));
+      } else if (this.state === 'submit') {
+        const labels = options.filter(option => selected.includes(option.value)).map(option => option.label);
+        lines.push(wrapTextWithPrefix(stdout, styleText('dim', labels.join(', ') || 'none'), prefix));
+      }
+
+      return lines.join('\n');
+    },
+  }).prompt();
 }

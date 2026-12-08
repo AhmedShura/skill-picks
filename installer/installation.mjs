@@ -54,8 +54,8 @@ async function readRecord(directory, name) {
   return null;
 }
 
-export async function inspectAgent(project, agent) {
-  const host = join(project, agents[agent].directory);
+export async function inspectAgent(root, agent) {
+  const host = join(root, agents[agent].directory);
   const directory = join(host, 'skills');
   const installed = new Map();
   const existing = new Set();
@@ -76,7 +76,7 @@ export async function inspectAgent(project, agent) {
   return { agent, directory, installed, existing };
 }
 
-function dependencies(names, lookup) {
+export function dependencies(names, lookup) {
   const included = new Set(names);
   for (const name of included) {
     for (const requirement of lookup(name)?.requires ?? []) included.add(requirement);
@@ -146,7 +146,7 @@ export async function planChanges(targets, command, names, replaceSelection) {
       if (!release) throw new Error(`Invalid skill folder for ${name}.`);
       const wasExplicit = !replaceSelection && previous?.dependency === false;
       const isExplicit = command !== 'update' && requested.includes(name);
-      const dependency = skill.tier === 'dependency' && !wasExplicit && !isExplicit;
+      const dependency = !wasExplicit && !isExplicit;
       if (previous && ((previous.release === release && previous.dependency === dependency) || !(await canChange(previous)))) continue;
       changes.push({ action: previous ? 'update' : 'add', name, target, previous, release, skill, dependency });
     }
@@ -155,7 +155,7 @@ export async function planChanges(targets, command, names, replaceSelection) {
   return { changes, warnings };
 }
 
-export async function applyChanges(project, changes, report) {
+export async function applyChanges(root, changes, report) {
   if (!changes.length) return;
   const upstream = await mkdtemp(join(tmpdir(), 'skill-picks-'));
   try {
@@ -168,7 +168,7 @@ export async function applyChanges(project, changes, report) {
       digests.set(name, digest);
     }
 
-    const transaction = join(project, '.skill-picks-install');
+    const transaction = join(root, '.skill-picks-install');
     try {
       await mkdir(transaction, { mode: 0o700 });
     } catch (error) {
@@ -185,11 +185,12 @@ export async function applyChanges(project, changes, report) {
       const current = new Map();
       for (const [index, change] of changes.entries()) {
         const { action, name, target, previous, skill, release, dependency } = change;
-        if (!current.has(target.agent)) current.set(target.agent, await inspectAgent(project, target.agent));
+        if (!current.has(target.agent)) current.set(target.agent, await inspectAgent(root, target.agent));
         const inventory = current.get(target.agent);
         const record = inventory.installed.get(name);
         if (inventory.blocked || (previous
-          ? record?.digest !== previous.digest || record?.release !== previous.release || await fingerprint(previous.path) !== previous.digest
+          ? record?.digest !== previous.digest || record?.release !== previous.release ||
+            record?.dependency !== previous.dependency || await fingerprint(previous.path) !== previous.digest
           : inventory.existing.has(name))) {
           throw new Error(`The destination for ${name} changed during this run. Rerun the installer.`);
         }
@@ -203,7 +204,7 @@ export async function applyChanges(project, changes, report) {
 
       for (const [index, change] of changes.entries()) {
         const { name, target, previous, action } = change;
-        for (const directory of [join(project, agents[target.agent].directory), target.directory]) {
+        for (const directory of [join(root, agents[target.agent].directory), target.directory]) {
           if (!(await stat(directory))) {
             await mkdir(directory);
             created.push(directory);

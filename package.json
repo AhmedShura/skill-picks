@@ -1,7 +1,7 @@
 {
   "name": "skill-picks",
   "version": "0.1.0",
-  "description": "Install, update, and remove curated coding-agent skills",
+  "description": "Install and manage curated skills from Matt Pocock, Lauren Tan (PStack), and Google Chrome’s Modern Web Guidance, globally or per project.",
   "license": "MIT",
   "repository": "github:AhmedShura/skill-picks",
   "type": "module",
@@ -20,6 +20,8 @@
     "update-pins": "node scripts/update-pins.mjs"
   },
   "dependencies": {
+    "@clack/core": "1.6.0",
+    "@clack/prompts": "1.9.0",
     "tar-stream": "3.1.7"
   },
   "devDependencies": {

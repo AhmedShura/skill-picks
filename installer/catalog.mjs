@@ -1,14 +1,17 @@
 import upstream from './upstream.json' with { type: 'json' };
 
 export const agents = {
-  codex: { name: 'Codex', directory: '.agents' },
+  codex: { name: 'Codex and compatible agents', directory: '.agents' },
   claude: { name: 'Claude Code', directory: '.claude' },
 };
 
 const defaults = [
+  ['matt', 'code-review'],
   ['matt', 'codebase-design'],
   ['matt', 'domain-modeling'],
   ['matt', 'grill-me', ['grilling']],
+  ['matt', 'grill-with-docs', ['grilling', 'domain-modeling']],
+  ['matt', 'grilling'],
   ['matt', 'improve-codebase-architecture', ['codebase-design', 'domain-modeling', 'grilling']],
   ['matt', 'retro', ['writing-for-agents']],
   ['matt', 'wait-what'],
@@ -20,7 +23,7 @@ const defaults = [
   ['pstack', 'unslop'],
   ['google', 'modern-web-guidance'],
 ];
-const supporting = [['matt', 'grilling'], ['matt', 'writing-for-agents']];
+const supporting = [['matt', 'writing-for-agents']];
 const aliases = {
   matt: { tdd: 'matt-tdd', teach: 'matt-teach' },
   pstack: { tdd: 'pstack-tdd', teach: 'pstack-teach' },
@@ -29,14 +32,14 @@ const aliases = {
 export function buildCatalog(snapshot) {
   const skills = new Map();
   const sources = new Map();
-  for (const [id, { name, repo, revision, license, skills: paths }] of Object.entries(snapshot)) {
+  for (const [id, { name, repo, revision, license, attribution, skills: paths }] of Object.entries(snapshot)) {
     const pathsByName = new Map();
     for (const path of paths) {
       const name = path.split('/').at(-1);
       if (pathsByName.has(name)) throw new Error(`Duplicate upstream skill name ${name} in ${repo}.`);
       pathsByName.set(name, path);
     }
-    sources.set(id, { source: { name, repo, revision, license }, pathsByName });
+    sources.set(id, { source: { name, repo, revision, license, attribution }, pathsByName });
   }
 
   function add(sourceId, upstreamName, tier, requires = []) {

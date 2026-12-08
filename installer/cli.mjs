@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 import { realpath } from 'node:fs/promises';
+import { homedir } from 'node:os';
 import { relative } from 'node:path';
 import { cwd, stdin, stdout } from 'node:process';
 import { parseArgs } from 'node:util';
 import { agents, catalog, essentials } from './catalog.mjs';
-import { applyChanges, inspectAgent, planChanges } from './installation.mjs';
-import { pick } from './picker.mjs';
+import { applyChanges, dependencies, inspectAgent, planChanges } from './installation.mjs';
+import { pick, pickSkills } from './picker.mjs';
 
 const usage = `Skill Picks
 
@@ -16,21 +17,38 @@ Usage: skill-picks <install|update|uninstall> [options]
   uninstall  Choose which installed skills to remove.
 
 Options:
-  --agent <codex|claude|both>  Choose the target agent in this project.
+  --global, -g                Use the skill folders in your home directory (default).
+  --project, -p               Use the skill folders in the current directory.
+  --agent <codex|claude|both>  Choose the target skill folders.
   --skill <name>              Target a skill. Repeat for more than one.
   --yes, -y                   Use defaults or explicit options without prompts.
   --dry-run                   Print the plan without fetching or writing files.
   --help, -h                  Show this help.`;
 
-const agentChoices = [
-  ...Object.entries(agents).map(([value, agent]) => ({ value, label: agent.name })),
-  { value: 'both', label: 'Codex and Claude Code' },
+const agentIds = Object.keys(agents);
+const scopeChoices = [
+  { value: 'global', label: 'Global (all projects for your user account)' },
+  { value: 'project', label: 'Project (current directory)' },
 ];
+
+function requiredBy(selected) {
+  const parentsBySkill = new Map();
+  for (const parent of selected) {
+    for (const name of dependencies([parent], skill => catalog.get(skill))) {
+      if (name === parent) continue;
+      if (!parentsBySkill.has(name)) parentsBySkill.set(name, []);
+      parentsBySkill.get(name).push(parent);
+    }
+  }
+  return parentsBySkill;
+}
 
 async function main() {
   const { values, positionals } = parseArgs({ allowPositionals: true, options: {
     agent: { type: 'string' },
     skill: { type: 'string', multiple: true },
+    global: { type: 'boolean', short: 'g' },
+    project: { type: 'boolean', short: 'p' },
     yes: { type: 'boolean', short: 'y' },
     'dry-run': { type: 'boolean' },
     help: { type: 'boolean', short: 'h' },
@@ -40,9 +58,10 @@ async function main() {
   if (!['install', 'update', 'uninstall'].includes(command) || positionals.length > 1) {
     throw new Error('Use install, update, or uninstall. Run with --help for options.');
   }
-  if (values.agent !== undefined && !agentChoices.some(choice => choice.value === values.agent)) {
+  if (values.agent !== undefined && values.agent !== 'both' && !agentIds.includes(values.agent)) {
     throw new Error('--agent must be codex, claude, or both.');
   }
+  if (values.global && values.project) throw new Error('Choose either --global or --project.');
 
   const interactive = !values.yes && !values['dry-run'];
   if (interactive && !(stdin.isTTY && stdout.isTTY)) {
@@ -51,15 +70,33 @@ async function main() {
   if (!interactive && command === 'uninstall' && !values.skill) {
     throw new Error('Pass --skill <name> for each skill to uninstall, or use the interactive picker.');
   }
-  const project = await realpath(cwd());
-  const inventories = await Promise.all(Object.keys(agents).map(agent => inspectAgent(project, agent)));
-  const active = inventories.filter(inventory => inventory.installed.size);
-  let destination = values.agent ?? (active.length > 1 ? 'both' : active[0]?.agent ?? 'codex');
-  if (interactive && command !== 'update' && !values.agent) {
-    destination = await pick('Which agents should this apply to?', agentChoices, { initial: [destination] });
-    if (destination === null) return console.log('Cancelled.');
+  let scope = values.project ? 'project' : 'global';
+  if (interactive && !values.global && !values.project) {
+    scope = await pick('Installation scope', scopeChoices, { initial: [scope] });
+    if (scope === null) return console.log('Cancelled.');
   }
-  const targets = inventories.filter(target => destination === 'both' || destination === target.agent);
+  const root = await realpath(scope === 'global' ? homedir() : cwd());
+  const inventories = await Promise.all(agentIds.map(agent => inspectAgent(root, agent)));
+  let destinations;
+  if (values.agent) {
+    destinations = values.agent === 'both' ? agentIds : [values.agent];
+  } else if (interactive && command !== 'update') {
+    const prefix = scope === 'global' ? '~/' : '';
+    const agentChoices = Object.entries(agents).map(([value, agent]) => ({
+      value,
+      label: `${agent.name} (${prefix}${agent.directory}/skills/)`,
+    }));
+    destinations = await pick('Which agents should this apply to?', agentChoices, {
+      initial: agentIds,
+      multiple: true,
+    });
+    if (destinations === null) return console.log('Cancelled.');
+    if (!destinations.length) return console.log('No agents selected.');
+  } else {
+    const active = inventories.filter(inventory => inventory.installed.size);
+    destinations = active.length ? active.map(inventory => inventory.agent) : ['codex'];
+  }
+  const targets = inventories.filter(target => destinations.includes(target.agent));
   const installed = new Map(targets.flatMap(target => [...target.installed]));
 
   let names = values.skill;
@@ -78,32 +115,33 @@ async function main() {
   if (replaceSelection) {
     const choices = [...catalog.values()].sort((a, b) => (a.tier !== 'essential') - (b.tier !== 'essential')).map(skill => ({
       value: skill.name,
-      label: `${skill.name} · ${skill.source?.name ?? 'Skill Picks'} (${skill.tier === 'essential' ? 'Default' : 'Extra'})`,
+      label: `${skill.name} · ${skill.source?.name ?? 'Skill Picks'} (${skill.tier === 'essential' ? 'Recommended' : 'Extra'})`,
+      requires: skill.requires,
     }));
     for (const record of installed.values()) {
       if (!catalog.has(record.name) && !record.dependency) choices.push({ value: record.name, label: record.name });
     }
-    names = await pick('Choose skills. Supporting skills are included when required.', choices, {
+    names = await pickSkills('Choose skills', choices, {
       initial: installed.size ? [...installed.values()].filter(record => !record.dependency).map(record => record.name) : essentials,
-      multiple: true, searchable: true,
+      requiredBy,
     });
   } else if (interactive && command === 'uninstall' && !names) {
     const choices = [...installed.values()].filter(record => !record.dependency)
       .map(record => ({ value: record.name, label: record.name }));
     if (!choices.length) return console.log('No skills managed by Skill Picks for the selected agents.');
-    names = await pick('Which skills should be uninstalled?', choices, { multiple: true, searchable: true });
+    names = await pickSkills('Which skills should be uninstalled?', choices);
   }
   if (names === null) return console.log('Cancelled.');
-  // An empty uninstall selection should leave the project alone.
   if (command === 'uninstall' && !names.length) return console.log('No skills selected.');
 
   const { changes, warnings } = await planChanges(targets, command, names, replaceSelection);
   for (const warning of warnings) console.log(warning);
   if (!changes.length) return console.log('No changes.');
-  console.log(`Project  ${project}`);
+  console.log(`${scope === 'global' ? 'Global' : 'Project'}  ${root}`);
   const labels = { add: 'Install', update: 'Update', remove: 'Uninstall' };
-  for (const { action, target, name } of changes) {
-    console.log(`  ${labels[action]}  ${relative(project, target.directory)}/${name}`);
+  for (const { action, target, name, dependency } of changes) {
+    const note = dependency ? ' (automatically included)' : '';
+    console.log(`  ${labels[action]}  ${relative(root, target.directory)}/${name}${note}`);
   }
   if (values['dry-run']) return console.log('Dry run. No files changed.');
   if (interactive) {
@@ -112,7 +150,7 @@ async function main() {
     ]);
     if (confirm !== 'apply') return console.log('Cancelled.');
   }
-  await applyChanges(project, changes, console.log);
+  await applyChanges(root, changes, console.log);
   console.log(`Applied ${changes.length} ${changes.length === 1 ? 'change' : 'changes'}.`);
 }
 

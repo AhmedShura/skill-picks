@@ -1,9 +1,0 @@
-diff --git a/SKILL.md b/SKILL.md
---- a/SKILL.md
-+++ b/SKILL.md
-@@ -4,4 +4,4 @@
- disable-model-invocation: true
- ---
- 
--Call the Skill tool with "grilling".
-+Use the installed `grilling` skill. Invoke it through the host's skill tool when available, or read and follow its `SKILL.md` from the same skills directory.

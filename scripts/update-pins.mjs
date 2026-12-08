@@ -70,7 +70,7 @@ async function syncSkillTable(readme, catalog, staged) {
   if (start === -1 || end === -1) throw new Error('README.md is missing the skill catalog markers.');
 
   const existingRows = readme.slice(start + startMarker.length, end);
-  const descriptions = new Map([...existingRows.matchAll(/^\| `([^`]+)` \| (?:Default|Optional) \| (.*?) \| [^|]* \|$/gm)]
+  const descriptions = new Map([...existingRows.matchAll(/^\| `([^`]+)` \| (?:Recommended|Extra|Default|Optional) \| (.*?) \| [^|]* \|$/gm)]
     .map(([, name, description]) => [name, description]));
   const rows = ['| Skill | Selection | Description | Source |', '| --- | --- | --- | --- |'];
   for (const name of new Set([...descriptions.keys(), ...catalog.keys()])) {
@@ -87,7 +87,7 @@ async function syncSkillTable(readme, catalog, staged) {
       description = value.trim().replace(/\s+/g, ' ').split(/(?<=[.!?])\s/, 1)[0]
         .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('|', '&#124;');
     }
-    const selection = skill.tier === 'essential' ? 'Default' : 'Optional';
+    const selection = skill.tier === 'essential' ? 'Recommended' : 'Extra';
     const source = skill.source?.name === 'PStack' ? 'Lauren Tan (PStack)' : skill.source?.name ?? 'Skill Picks';
     rows.push(`| \`${name}\` | ${selection} | ${description} | ${source} |`);
   }
