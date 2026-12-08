@@ -115,7 +115,7 @@ async function main() {
   if (replaceSelection) {
     const choices = [...catalog.values()].sort((a, b) => (a.tier !== 'essential') - (b.tier !== 'essential')).map(skill => ({
       value: skill.name,
-      label: `${skill.name} · ${skill.source?.name ?? 'Skill Picks'} (${skill.tier === 'essential' ? 'Recommended' : 'Extra'})`,
+      label: `${skill.name} · ${skill.source?.name ?? 'Skill Picks'} (${skill.tier === 'essential' ? 'Core' : 'Extra'})`,
       requires: skill.requires,
     }));
     for (const record of installed.values()) {

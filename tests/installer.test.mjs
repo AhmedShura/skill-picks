@@ -21,7 +21,7 @@ function run(cwd, args, { entry = cli, env = process.env } = {}) {
   return execFileSync(process.execPath, [entry, ...args], { cwd, env, encoding: 'utf8' });
 }
 
-test('a default dry run previews a global install of recommended skills and dependencies without writing', async t => {
+test('a default dry run previews a global install of core skills and dependencies without writing', async t => {
   const project = await workspace(t);
   const home = await workspace(t);
   const env = { ...process.env, HOME: home, USERPROFILE: home };
@@ -215,6 +215,6 @@ test('refreshing a pin validates patches before updating the catalog and links',
   assert.equal(JSON.parse(await readFile(snapshot, 'utf8')).google.revision, revision);
   const refreshedReadme = await readFile(readmePath, 'utf8');
   assert.ok(refreshedReadme.includes(sourceLink.replace(google.revision, revision)));
-  assert.ok(refreshedReadme.includes('| `modern-web-guidance` | Recommended | Find current guidance for web development. | Google Chrome |'));
+  assert.ok(refreshedReadme.includes('| `modern-web-guidance` | Core | Find current guidance for web development. | Google Chrome |'));
   assert.ok((await readFile(patch, 'utf8')).includes(sourceLink.replace(google.revision, revision)));
 });

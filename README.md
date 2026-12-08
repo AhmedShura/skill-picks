@@ -6,7 +6,7 @@ Pick and install curated skills for coding agents from Matt Pocock, Lauren Tan's
 
 - [Install](#install)
 - [Supported harnesses](#supported-harnesses)
-- [Recommended skills](#recommended-skills)
+- [Core skills](#core-skills)
 - [Extra skills](#extra-skills)
 - [How installation works](#how-installation-works)
 - [Patched skills](#patched-skills)
@@ -36,9 +36,9 @@ npm 12 needs `--allow-git=root` to fetch the installer from GitHub. You can omit
 
 **Codex and compatible agents** installs one shared copy in the selected scope's `.agents/skills/` folder. Some skills require harness-specific tools or plugins.
 
-## Recommended skills
+## Core skills
 
-| Source | Recommended skills |
+| Source | Core skills |
 | --- | --- |
 | Matt Pocock | `code-review`, `codebase-design`, `domain-modeling`, `grill-me`, `grill-with-docs`, `grilling`, `improve-codebase-architecture`, `retro`, `wait-what`, `writing-for-agents` |
 | Lauren Tan's PStack | `bro`, `create-verification-skill`, `maintain-verification-skill`, `recall`, `show-me-your-work`, `unslop` |
@@ -105,7 +105,7 @@ The installer preserves locally edited skills and copies installed by other tool
 
 ## Skill catalog
 
-Recommended skills start checked on a fresh install. You can toggle recommended and extra skills. The installer adds required skills automatically.
+Core skills start selected on a fresh install. You can customize your selection. The installer adds required skills automatically.
 
 <details>
 <summary>Browse all skills</summary>
@@ -113,17 +113,17 @@ Recommended skills start checked on a fresh install. You can toggle recommended 
 <!-- skill-catalog:start -->
 | Skill | Selection | Description | Source |
 | --- | --- | --- | --- |
-| `grill-me` | Recommended | Pressure-test a plan or design with pointed questions. | Matt Pocock |
-| `improve-codebase-architecture` | Recommended | Find ways to simplify a codebase and explore the changes in an HTML report. | Matt Pocock |
-| `domain-modeling` | Recommended | Define project terms and record architectural decisions. | Matt Pocock |
-| `codebase-design` | Recommended | Design clearer module interfaces and boundaries. | Matt Pocock |
-| `grill-with-docs` | Recommended | Pressure-test a plan and record decisions in the glossary and ADRs. | Matt Pocock |
+| `grill-me` | Core | Pressure-test a plan or design with pointed questions. | Matt Pocock |
+| `improve-codebase-architecture` | Core | Find ways to simplify a codebase and explore the changes in an HTML report. | Matt Pocock |
+| `domain-modeling` | Core | Define project terms and record architectural decisions. | Matt Pocock |
+| `codebase-design` | Core | Design clearer module interfaces and boundaries. | Matt Pocock |
+| `grill-with-docs` | Core | Pressure-test a plan and record decisions in the glossary and ADRs. | Matt Pocock |
 | `diagnosing-bugs` | Extra | Reproduce hard bugs and trace performance regressions to their cause. | Matt Pocock |
-| `code-review` | Recommended | Check a diff against the spec and the repository's coding standards. | Matt Pocock |
+| `code-review` | Core | Check a diff against the spec and the repository's coding standards. | Matt Pocock |
 | `matt-tdd` | Extra | Build features and fix bugs with a test-first loop. | Matt Pocock |
-| `create-verification-skill` | Recommended | Create a project skill that exercises the app as a user would. | Lauren Tan (PStack) |
-| `maintain-verification-skill` | Recommended | Check a verification skill against the current app and fix drift. | Lauren Tan (PStack) |
-| `modern-web-guidance` | Recommended | Look up current browser guidance for frontend development. | Google Chrome |
+| `create-verification-skill` | Core | Create a project skill that exercises the app as a user would. | Lauren Tan (PStack) |
+| `maintain-verification-skill` | Core | Check a verification skill against the current app and fix drift. | Lauren Tan (PStack) |
+| `modern-web-guidance` | Core | Look up current browser guidance for frontend development. | Google Chrome |
 | `to-spec` | Extra | Turn an agreed conversation into a spec on the project tracker. | Matt Pocock |
 | `specs` | Extra | Create or update project specs, or review code against them. | Skill Picks |
 | `to-tickets` | Extra | Split a plan into small tickets and record their dependencies. | Matt Pocock |
@@ -134,11 +134,11 @@ Recommended skills start checked on a fresh install. You can toggle recommended 
 | `implement-spec` | Extra | Implement a spec prepared with to-spec and to-tickets. | Matt Pocock |
 | `architect` | Extra | Sketch types, interfaces, and modules before implementation. | Lauren Tan (PStack) |
 | `research` | Extra | Investigate a question with primary sources and save the findings. | Matt Pocock |
-| `recall` | Recommended | Recover where work left off from history and the current project state. | Lauren Tan (PStack) |
-| `show-me-your-work` | Recommended | Log decisions, evidence, and results during a long task. | Lauren Tan (PStack) |
+| `recall` | Core | Recover where work left off from history and the current project state. | Lauren Tan (PStack) |
+| `show-me-your-work` | Core | Log decisions, evidence, and results during a long task. | Lauren Tan (PStack) |
 | `handoff` | Extra | Summarize the conversation so another agent can continue the work. | Matt Pocock |
-| `retro` | Recommended | Review a coding session and identify what to improve. | Matt Pocock |
-| `unslop` | Recommended | Edit prose for clarity and remove repetitive AI phrasing. | Lauren Tan (PStack) |
+| `retro` | Core | Review a coding session and identify what to improve. | Matt Pocock |
+| `unslop` | Core | Edit prose for clarity and remove repetitive AI phrasing. | Lauren Tan (PStack) |
 | `pr` | Extra | Write a pull request description. | Matt Pocock |
 | `triage` | Extra | Triage issues and pull requests and write briefs for follow-up work. | Matt Pocock |
 | `technical-writing` | Extra | Write or review developer documentation and change descriptions. | Lauren Tan (PStack) |
@@ -146,8 +146,8 @@ Recommended skills start checked on a fresh install. You can toggle recommended 
 | `why` | Extra | Trace why the code works the way it does using project evidence. | Lauren Tan (PStack) |
 | `ketchup` | Extra | Summarize what changed since the user's last message and list open decisions. | Lauren Tan (PStack) |
 | `interrogate` | Extra | Challenge a design or change and verify findings with real checks. | Lauren Tan (PStack) |
-| `wait-what` | Recommended | Explain the last response again when it was unclear. | Matt Pocock |
-| `bro` | Recommended | Restate the last message in plain language. | Lauren Tan (PStack) |
+| `wait-what` | Core | Explain the last response again when it was unclear. | Matt Pocock |
+| `bro` | Core | Restate the last message in plain language. | Lauren Tan (PStack) |
 | `typescript-best-practices` | Extra | Apply TypeScript conventions when reading or editing code. | Lauren Tan (PStack) |
 | `correct` | Extra | Turn recurring agent mistakes into checks that catch them. | Lauren Tan (PStack) |
 | `reflect` | Extra | Use lessons from the current conversation to improve existing skills. | Lauren Tan (PStack) |
@@ -157,8 +157,8 @@ Recommended skills start checked on a fresh install. You can toggle recommended 
 | `in-your-own-words` | Extra | Restate the goal and the problem the user is trying to solve. | Lauren Tan (PStack) |
 | `matt-teach` | Extra | Teach a new topic over multiple sessions with lessons and exercises. | Matt Pocock |
 | `pstack-teach` | Extra | Explain what a body of work does, how it works, and why it is built that way. | Lauren Tan (PStack) |
-| `writing-for-agents` | Recommended | Write or edit skills and project instructions for agents. | Matt Pocock |
-| `grilling` | Recommended | Ask focused follow-up questions to test a plan or decision. | Matt Pocock |
+| `writing-for-agents` | Core | Write or edit skills and project instructions for agents. | Matt Pocock |
+| `grilling` | Core | Ask focused follow-up questions to test a plan or decision. | Matt Pocock |
 | `ask-matt` | Extra | Find the Matt Pocock skill or workflow that fits a task. | Matt Pocock |
 | `setup-matt-pocock-skills` | Extra | Configure the issue tracker, triage labels, and domain docs. | Matt Pocock |
 | `benchmark-checklist` | Extra | Check that a benchmark measures the intended work and is repeatable. | Lauren Tan (PStack) |
