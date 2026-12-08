@@ -40,7 +40,7 @@ npm 12 needs `--allow-git=root` to fetch the installer from GitHub. You can omit
 
 | Source | Recommended skills |
 | --- | --- |
-| Matt Pocock | `code-review`, `codebase-design`, `domain-modeling`, `grill-me`, `grill-with-docs`, `grilling`, `improve-codebase-architecture`, `retro`, `wait-what` |
+| Matt Pocock | `code-review`, `codebase-design`, `domain-modeling`, `grill-me`, `grill-with-docs`, `grilling`, `improve-codebase-architecture`, `retro`, `wait-what`, `writing-for-agents` |
 | Lauren Tan's PStack | `bro`, `create-verification-skill`, `maintain-verification-skill`, `recall`, `show-me-your-work`, `unslop` |
 | Google Chrome | `modern-web-guidance` |
 
@@ -157,7 +157,7 @@ Recommended skills start checked on a fresh install. You can toggle recommended 
 | `in-your-own-words` | Extra | Restate the goal and the problem the user is trying to solve. | Lauren Tan (PStack) |
 | `matt-teach` | Extra | Teach a new topic over multiple sessions with lessons and exercises. | Matt Pocock |
 | `pstack-teach` | Extra | Explain what a body of work does, how it works, and why it is built that way. | Lauren Tan (PStack) |
-| `writing-for-agents` | Extra | Write or edit skills and project instructions for agents. | Matt Pocock |
+| `writing-for-agents` | Recommended | Write or edit skills and project instructions for agents. | Matt Pocock |
 | `grilling` | Recommended | Ask focused follow-up questions to test a plan or decision. | Matt Pocock |
 | `ask-matt` | Extra | Find the Matt Pocock skill or workflow that fits a task. | Matt Pocock |
 | `setup-matt-pocock-skills` | Extra | Configure the issue tracker, triage labels, and domain docs. | Matt Pocock |

@@ -34,6 +34,7 @@ test('a default dry run previews a global install of recommended skills and depe
     'improve-codebase-architecture', 'maintain-verification-skill', 'modern-web-guidance', 'recall',
     'retro', 'show-me-your-work', 'unslop', 'wait-what', 'writing-for-agents',
   ]);
+  assert.match(preview, /^  Install  \.agents\/skills\/writing-for-agents$/m);
   assert.deepEqual(await readdir(project), []);
   assert.deepEqual(await readdir(home), []);
 });

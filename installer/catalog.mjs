@@ -15,6 +15,7 @@ const defaults = [
   ['matt', 'improve-codebase-architecture', ['codebase-design', 'domain-modeling', 'grilling']],
   ['matt', 'retro', ['writing-for-agents']],
   ['matt', 'wait-what'],
+  ['matt', 'writing-for-agents'],
   ['pstack', 'bro'],
   ['pstack', 'create-verification-skill'],
   ['pstack', 'maintain-verification-skill'],
@@ -23,7 +24,6 @@ const defaults = [
   ['pstack', 'unslop'],
   ['google', 'modern-web-guidance'],
 ];
-const supporting = [['matt', 'writing-for-agents']];
 const aliases = {
   matt: { tdd: 'matt-tdd', teach: 'matt-teach' },
   pstack: { tdd: 'pstack-tdd', teach: 'pstack-teach' },
@@ -53,7 +53,6 @@ export function buildCatalog(snapshot) {
   }
 
   for (const [id, name, requires] of defaults) add(id, name, 'essential', requires);
-  for (const [id, name] of supporting) add(id, name, 'dependency');
   add(null, 'specs', 'extra');
   for (const [id, { pathsByName }] of sources) {
     for (const name of pathsByName.keys()) add(id, name, 'extra');
