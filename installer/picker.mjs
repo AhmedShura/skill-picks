@@ -22,7 +22,14 @@ export async function pickSkills(message, options, { initial = [], requiredBy } 
   const { filled, hollow } = selectionMarkers(unicodeOr);
 
   class SkillPrompt extends AutocompletePrompt {
+    _isActionKey(character, key) {
+      if (key.name === 'space') this.isNavigating = true;
+      this.skipToggle = key.name === 'tab';
+      return super._isActionKey(character, key);
+    }
+
     toggleSelected(value) {
+      if (this.skipToggle) return;
       if (this.lockedBy?.(this.selectedValues).has(value)) {
         this.blockedSelection = value;
         return;
@@ -32,8 +39,10 @@ export async function pickSkills(message, options, { initial = [], requiredBy } 
     }
   }
 
+  const normalizeSearch = text => text.toLowerCase().replace(/[\s-]+/g, '');
   const prompt = new SkillPrompt({
     options,
+    filter: (query, option) => normalizeSearch(option.label).includes(normalizeSearch(query)),
     initialValue: [...initial].reverse(),
     multiple: true,
     render() {
@@ -60,7 +69,7 @@ export async function pickSkills(message, options, { initial = [], requiredBy } 
         lines.push(wrapTextWithPrefix(stdout, styleText('yellow', notice), prefix));
       }
 
-      const instructions = ['↑/↓ move', 'Tab toggle', 'Enter review', 'Esc cancel'];
+      const instructions = ['↑/↓ move', 'Space toggle', 'Enter review', 'Esc cancel'];
       if (required.size) instructions.push('Required skills are locked');
       const footer = formatInstructionFooter(stdout, instructions, true);
       const rows = limitOptions({
@@ -89,7 +98,8 @@ export async function pickSkills(message, options, { initial = [], requiredBy } 
   // Clack applies the initial selections during construction.
   prompt.lockedBy = requiredBy;
   prompt.on('key', (_character, key) => {
-    if (key.name !== 'tab' && key.name !== 'space') prompt.blockedSelection = undefined;
+    prompt.skipToggle = false;
+    if (key.name !== 'space') prompt.blockedSelection = undefined;
   });
   const selection = await prompt.prompt();
   return isCancel(selection) ? null : selection;
